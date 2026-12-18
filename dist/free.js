@@ -195,7 +195,7 @@
   function restart(announce=true){window.rioHandsfree?.stop("Đã làm mới hội thoại.");
     if(working)return;if(listening&&recognition)recognition.abort();
     memory.turns=[];memory.last=null;errorMessage("");$("history").replaceChildren();$("feedback").hidden=true;$("hint").hidden=true;$("answer").value="";$("answer").placeholder=casual()?"Nói hoặc nhập chuyện bạn muốn kể…":"Nói hoặc nhập bất kỳ câu tiếng Anh nào...";
-    $("topic-title").textContent=casual()?"Tán gẫu với Rio":"Hội thoại tự do";showReply(firstReply());mood("idle","Sẵn sàng");renderFreeTopics();ready();if(announce&&state.settings.auto)speak(memory.last.reply,state.settings.rate,chatLang());
+    $("topic-title").textContent=casual()?"Tán gẫu với Rio":"Hội thoại tự do";showReply(firstReply());mood("idle","Sẵn sàng");renderFreeTopics();ready();if(announce)speak(memory.last.reply,DEFAULT_SPEECH_RATE,chatLang());
   }
   function enterFree(){window.rioHandsfree?.stop("Đã chuyển chế độ.");
     if(working)return;if(listening&&recognition)recognition.abort();
@@ -243,7 +243,7 @@
       state.recent=state.recent.slice(0,30);save();updateStats();
       }
       $("answer").value="";mood(r.correction?"think":"happy",casual()?"Đang trò chuyện":r.correction?"Cùng luyện thêm":"Nice work!");
-      if(state.settings.auto&&!options.handsFree)speak(r.reply,state.settings.rate,r.language||chatLang());
+      if(!options.handsFree)speak(r.reply,DEFAULT_SPEECH_RATE,r.language||chatLang());
       return r;
     }catch(e){errorMessage(explainError(e));mood("idle","Chưa nhận phản hồi");$("focus-transcript").textContent=explainError(e);return null;}
     finally{working=false;ready();renderFreeTopics()}

@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Rio AI — Your little AI companion. Robot đồng hành trò chuyện song ngữ và luyện tiếng Anh mỗi ngày.">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
-<link rel="manifest" href="manifest.json?v=610">
+<link rel="apple-touch-icon" sizes="180x180" href="rio-apple-touch.png?v=612">
+<link rel="icon" type="image/png" href="icon.png?v=612">
+<link rel="manifest" href="manifest.json?v=612">
 <meta name="apple-mobile-web-app-title" content="Rio">
-<title>Rio 6.1 — English Companion</title>
-<link rel="stylesheet" href="style.css?v=610">
+<title>Rio 6.1.1 — English Companion</title>
+<link rel="stylesheet" href="style.css?v=612">
 </head>
 <body class="robot-view">
 <main id="robot-page" class="robot-page" aria-label="Robot Rio">
@@ -54,7 +54,7 @@
 <div class="workspace">
 <div class="primary">
 <div class="robot-card" id="robot-card">
-<div class="robot-top"><div class="robot-state"><span class="status-dot"></span><span id="robot-status">Sẵn sàng</span></div><button class="icon-btn" id="close-focus" title="Thoát chế độ robot" aria-label="Thoát chế độ robot">×</button><span class="robot-model">RIO <small>6.1</small></span></div>
+<div class="robot-top"><div class="robot-state"><span class="status-dot"></span><span id="robot-status">Sẵn sàng</span></div><button class="icon-btn" id="close-focus" title="Thoát chế độ robot" aria-label="Thoát chế độ robot">×</button><span class="robot-model">RIO <small>6.1.1</small></span></div>
 <div class="robot-stage"><div class="orbit one"></div><div class="orbit two"></div><div class="bot" id="bot" data-mood="idle"><div class="bot-bezel"><div class="bot-head"><div class="sensor"></div><div class="eyes"><div class="eye left"></div><div class="eye right"></div></div><div class="mouth"><i></i><i></i><i></i></div><div class="faceside l"></div><div class="faceside r"></div></div></div><div class="base"></div></div></div>
 <div class="robot-speech"><div id="prompt" lang="en"></div><div id="translation"></div></div>
 <div class="robot-controls"><button id="hear" class="sound-btn" title="Nghe câu hỏi" aria-label="Nghe câu hỏi">◖)) <span>Nghe mẫu</span></button><button id="slow" class="sound-btn">0.7× <span>Đọc chậm</span></button><button id="translate" class="sound-btn">A/字 <span>Ẩn dịch</span></button></div>
@@ -104,16 +104,6 @@
         <label class="setting vertical"><b>Chủ đề luyện nói</b><select id="lesson-topic" class="manage-select"><option value="0">Làm quen</option><option value="1">Cuộc sống hằng ngày</option><option value="2">Quán cà phê</option><option value="3">Đi mua sắm</option><option value="4">Du lịch &amp; hỏi đường</option><option value="5">Học tập &amp; công việc</option></select></label>
         <label class="setting vertical"><b>Tính cách khi học</b><select id="personality" class="manage-select"><option value="combo">Bạn thân + Gia sư + Thú cưng</option><option value="friend">Bạn thân</option><option value="teacher">Gia sư tiếng Anh</option><option value="pet">Thú cưng AI</option></select></label>
       </div>
-    </div>
-    <div class="panel compact-card">
-      <h2>Giọng nói</h2>
-      <div class="setting"><div><b>Tiếng Anh Mỹ</b><p>Giọng đọc của thiết bị</p></div><button type="button" id="test-voice" class="outline small">Nghe thử</button></div>
-      <div class="setting"><div><b>Tiếng Việt</b></div><button type="button" id="test-voice-vi" class="outline small">Nghe thử</button></div>
-      <details class="command-details"><summary>Chọn giọng đọc</summary><label class="setting vertical"><b>Tiếng Anh Mỹ</b><select class="manage-select" id="voice-en"><option value="">Tự động</option></select></label><label class="setting vertical"><b>Tiếng Việt</b><select class="manage-select" id="voice-vi"><option value="">Tự động</option></select></label></details>
-      <p class="note" id="voice-device-status" role="status">Đang kiểm tra giọng đọc…</p>
-      <details class="command-details"><summary>Không nghe thấy âm thanh?</summary><p class="note">Mở bằng Safari hoặc app Rio đã cài. Tăng âm lượng, kiểm tra Bluetooth và thử từng giọng. Nếu thiếu giọng, vào Cài đặt iPhone → Trợ năng → Nội dung được đọc → Giọng đọc. Rio sẽ hiện nút Nghe lại nếu phát thất bại.</p></details>
-      <label class="setting vertical"><b>Tốc độ <span id="rate-val"></span></b><input type="range" min="0.65" max="1.1" step="0.05" id="voice-rate"></label>
-      <label class="setting"><div><b>Tự đọc câu hỏi mới</b><p>Khi chuyển bài học.</p></div><input id="auto-speak" type="checkbox" class="toggle"></label>
       <label class="setting"><div><b>Dịch tiếng Việt</b></div><input id="show-translation" type="checkbox" class="toggle"></label>
     </div>
     <details class="panel compact-details">
@@ -136,7 +126,7 @@
       <summary><span>iPhone &amp; dữ liệu</span><span class="detail-chevron" aria-hidden="true"></span></summary>
       <div class="compact-detail-body"><div class="iphone-preview"><img src="wallpaper-preview.png" alt="Hình nền khuôn mặt robot Rio"><div><b>Hình nền màn hình khóa</b><p>Ảnh tĩnh của Rio.</p><a class="outline small" href="rio-wallpaper.png" download="Rio-wallpaper.png">Tải hình nền</a></div></div>
       <div class="setting vertical"><b>Cài Rio như ứng dụng</b><p id="pwa-status" role="status">Safari → Chia sẻ → Thêm vào màn hình chính → Mở dưới dạng ứng dụng web.</p><button type="button" id="pwa-install" class="outline small" hidden>Cài Rio</button><button type="button" id="pwa-update" class="outline small" hidden>Cập nhật Rio</button><p class="note" id="pwa-cache-status">Đang kiểm tra bộ nhớ ứng dụng…</p></div><p class="note">PWA không thể mở micro hay trò chuyện khi khóa màn hình. Hình nền chỉ là ảnh tĩnh. Khóa API chỉ lưu trong phiên mở trang; nội dung trò chuyện Gemini được gửi đến Google. Tiến độ, từ vựng và sổ lỗi lưu trên thiết bị.</p>
-      <button type="button" id="reset" class="outline danger">Xóa dữ liệu học</button><p class="note version-note">Rio 6.1</p></div>
+      <button type="button" id="reset" class="outline danger">Xóa dữ liệu học</button><p class="note version-note">Rio 6.1.1</p></div>
     </details>
   </div>
 </section>
@@ -163,12 +153,12 @@
 <textarea id="chatgpt-prompt" rows="7" readonly>Hãy đóng vai Rio, người bạn robot dạy tôi tiếng Anh giao tiếp trình độ A1–A2. Trò chuyện với tôi bằng tiếng Anh Mỹ, từng câu ngắn và tự nhiên. Mỗi lượt, chỉ sửa một lỗi quan trọng, giải thích ngắn bằng tiếng Việt, đưa câu nói tự nhiên hơn và hỏi tiếp một câu liên quan. Nếu tôi chưa hiểu, hãy dịch và cho một ví dụ. Bắt đầu bằng cách chào hỏi.</textarea>
 <button class="primary-button" id="copy-prompt">Sao chép lời nhắc</button><p id="copy-status" class="note" role="status"></p><a class="outline" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Mở ChatGPT</a>
 </dialog>
-<script src="app.js?v=610"></script>
-<script src="voice.js?v=610"></script>
-<script src="memory.js?v=610"></script>
-<script src="free.js?v=610"></script>
-<script src="handsfree.js?v=610"></script>
-<script src="robot-ui.js?v=610"></script>
-<script src="live.js?v=610"></script>
-<script src="pwa.js?v=610"></script>
+<script src="app.js?v=612"></script>
+<script src="voice.js?v=612"></script>
+<script src="memory.js?v=612"></script>
+<script src="free.js?v=612"></script>
+<script src="handsfree.js?v=612"></script>
+<script src="robot-ui.js?v=612"></script>
+<script src="live.js?v=612"></script>
+<script src="pwa.js?v=612"></script>
 </body></html>

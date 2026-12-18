@@ -1,6 +1,6 @@
 # Rio AI — Your little AI companion
 
-**Phiên bản 6.1.0** · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
+**Phiên bản 6.1.1** · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -12,12 +12,19 @@ Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không
 | Local development | [http://localhost:5173](http://localhost:5173) (sau khi chạy `npm start`) |
 | Repository mã nguồn | [tonducquangdev-wq/Rio-AI](https://github.com/tonducquangdev-wq/Rio-AI) |
 
-Bản production hiện có quyền truy cập công khai. Khóa Gemini do từng người dùng tự cung cấp và chỉ giữ trong phiên. Chỉ có **một** bản production được triển khai; chưa có bản GitHub Pages/Vercel/Netlify riêng. URL cũ đã được đổi sang Rio theo yêu cầu của chủ dự án.
+Bản production hiện có quyền truy cập công khai, được triển khai độc lập với GitHub; commit mới chỉ có hiệu lực trên điện thoại sau khi cập nhật hosting. Khóa Gemini do từng người dùng tự cung cấp và chỉ giữ trong phiên. Chỉ có **một** bản production được triển khai; chưa có bản GitHub Pages/Vercel/Netlify riêng. URL cũ đã được đổi sang Rio theo yêu cầu của chủ dự án.
+
+## Có gì mới ở 6.1.1
+
+- Bỏ hẳn khối **Giọng nói** khỏi Cài đặt; giữ công tắc **Dịch tiếng Việt** trong Trò chuyện và **Chờ “Hey Rio”** trong Hội thoại rảnh tay.
+- Chế độ Tiêu chuẩn tự chọn giọng thiết bị theo ngôn ngữ, tốc độ mặc định **1.10×**. Rio tự đọc khi trả lời hoặc chuyển câu luyện tập; không tự phát khi mở ứng dụng hay thay đổi cài đặt. Lệnh nói chậm và nút nghe mẫu từ vựng vẫn hoạt động.
+- Giữ chế độ Gemini Live và lựa chọn giọng Live như trước. Dữ liệu học hiện có được giữ nguyên; chỉ bỏ các tùy chỉnh giọng thiết bị cũ.
+- Đồng bộ icon Rio mới ở màn hình chính iPhone (180×180) và PWA (192×192, 512×512); cập nhật phiên bản tài nguyên để tránh dùng bộ nhớ đệm cũ.
 
 ## Có gì mới ở 6.1
 
 - Hai mắt luôn thẳng hàng, đồng bộ kích thước, chớp mắt và biểu cảm; bỏ hàng chấm phía dưới, giữ tùy chọn màu mắt.
-- Rio xưng mình và gọi bạn trong lời chào, nghe thử và hướng dẫn AI.
+- Rio xưng mình và gọi bạn trong lời chào và hướng dẫn AI.
 - Tiêu chuẩn gửi tối đa 24 tin nhắn gần nhất tới Gemini, ưu tiên chủ đề mới nhất và giữ đúng tên, mối quan hệ, ngữ cảnh; hướng dẫn dịch tiếng Việt tự nhiên.
 - Tiêu chuẩn hiển thị lời đã nhận dạng trên màn hình Robot, gom các phần nhận dạng cuối và hỏi lại nếu trình duyệt báo độ tin cậy thấp. Điểm tin cậy bằng 0 hoặc không có được xem là chưa có dữ liệu.
 - Live tiếp tục xử lý âm thanh trực tiếp, với hướng dẫn hội thoại mới tránh trộn chủ đề; không thay đổi giọng AI hoặc yêu cầu thêm API.
@@ -35,7 +42,7 @@ Trong Quản lý → Trò chuyện, chọn Live và giọng Puck (mặc định)
 - Chế độ gia sư tiếng Anh A1–A2, B1 và B2; gợi ý câu tự nhiên, từ vựng và sổ lỗi có lịch ôn.
 - Bật micro một lần bằng cách chạm mặt Rio; tự nhận dạng câu, trả lời bằng âm thanh và nghe tiếp.
 - Tùy chọn đánh thức bằng **Hey Rio**, chủ động bắt chuyện, giới hạn thời lượng phiên và giữ màn hình sáng (khi được hỗ trợ).
-- Giọng đọc của thiết bị với lựa chọn riêng tiếng Anh Mỹ và tiếng Việt; phát mẫu, chỉnh tốc độ, nút nghe lại nếu phát âm thất bại.
+- Tự chọn giọng đọc của thiết bị theo tiếng Anh Mỹ hoặc tiếng Việt; đọc ở tốc độ mặc định 1.10×, nghe mẫu từ vựng, đọc chậm bằng lệnh và nghe lại khi phát âm thất bại.
 - PWA hỗ trợ cài lên màn hình chính, bố cục mobile/desktop, vùng an toàn cho Dynamic Island và thanh Home.
 - Chế độ mẫu không cần API; kết nối Gemini để có hội thoại AI tự nhiên.
 
@@ -100,7 +107,7 @@ Key chỉ nằm trong bộ nhớ của phiên đang mở, không lưu trong mã 
 
 Nếu đã cài PWA phiên bản cũ, mở URL Rio mới và thêm biểu tượng mới. Dữ liệu lưu theo origin/trình duyệt; URL mới không tự lấy dữ liệu ở URL cũ. Lần đổi tên này, chủ dự án chọn bắt đầu lại dữ liệu trên URL mới.
 
-Nếu không nghe được âm thanh: vào **Quản lý → Cài đặt → Giọng nói**, nghe thử tiếng Anh và tiếng Việt, chỉnh âm lượng, kiểm tra thiết bị Bluetooth và chọn giọng đọc khác. Khi phát lỗi, Rio hiển thị câu trả lời và nút **Nghe lại** mà không gửi thêm yêu cầu Gemini.
+Nếu không nghe được âm thanh: kiểm tra âm lượng và Bluetooth, rồi chạm mặt Rio để thử lại. Nếu thiết bị thiếu giọng đọc, kiểm tra trong Cài đặt iPhone → Trợ năng → Nội dung được đọc → Giọng đọc. Khi phát câu trả lời thất bại, Rio hiển thị câu trả lời và nút **Nghe lại** mà không gửi thêm yêu cầu Gemini. Không cần điều chỉnh giọng đọc trong Rio.
 
 ## 5. Lệnh thoại
 
@@ -152,7 +159,7 @@ Rio-AI/
 npm test
 ```
 
-Bộ test dùng đối tượng mô phỏng nhận dạng giọng nói, TTS và API; không gọi Gemini thật, không cần API key. Bao gồm chuyển ngôn ngữ, lệnh Hey Rio, ngắt bằng thao tác chạm, lỗi giọng đọc iOS, dữ liệu local và PWA. Bộ test Live kiểm tra khởi tạo phiên, PCM 16 kHz, truyền micro khi đang phát, ngắt lời, bản chép lời, ngữ cảnh và dọn tài nguyên khi ẩn trang. Bản 6.1 bổ sung kiểm thử câu nghe thử song ngữ, hỏi lại khi độ tin cậy thấp mà không gọi Gemini, ghép nhiều phần nhận dạng, đối xứng mắt và loại bỏ hàng chấm. Kiểm thử mô phỏng không thay thế kiểm tra âm thanh trên iPhone thật.
+Bộ test dùng đối tượng mô phỏng nhận dạng giọng nói, TTS và API; không gọi Gemini thật, không cần API key. Bao gồm chuyển ngôn ngữ, lệnh Hey Rio, ngắt bằng thao tác chạm, lỗi giọng đọc iOS, dữ liệu local và PWA. Bộ test Live kiểm tra khởi tạo phiên, PCM 16 kHz, truyền micro khi đang phát, ngắt lời, bản chép lời, ngữ cảnh và dọn tài nguyên khi ẩn trang. Bản 6.1 bổ sung kiểm thử hỏi lại khi độ tin cậy thấp mà không gọi Gemini, ghép nhiều phần nhận dạng, đối xứng mắt và loại bỏ hàng chấm. Bản 6.1.1 kiểm tra việc bỏ khối Giọng nói, tự chọn giọng song ngữ, tốc độ mặc định, giữ công tắc dịch, tự đọc đúng lúc, loại bỏ tùy chỉnh cũ mà vẫn giữ dữ liệu học, và kích thước icon iPhone/PWA. Kiểm thử mô phỏng không thay thế kiểm tra âm thanh trên iPhone thật.
 
 ## 8. Tự triển khai
 
@@ -167,6 +174,7 @@ Rio là static site. Cấu hình gắn riêng với dự án ChatGPT Sites khôn
 
 ## Lịch sử phiên bản
 
+- **6.1.1** — Bỏ khối Giọng nói, tự chọn giọng và tốc độ, giữ chức năng dịch/Hey Rio, đồng bộ icon iPhone mới.
 - **6.1** — Mắt đối xứng, bỏ hàng chấm, cách xưng hô mình/bạn, tăng ngữ cảnh và cải thiện hướng dẫn dịch, hỏi lại khi âm thanh nhận dạng chưa rõ, kiểm thử mới.
 - **6.0** — Gemini Live thử nghiệm, âm thanh hai chiều, nhận diện song ngữ, giọng Puck/Leda/Zephyr, ngắt lời, ngữ cảnh hội thoại và kiểm thử Live.
 - **5.3** — Đổi tên thành Rio AI: giao diện, lệnh gọi, AI persona, PWA, tài nguyên và địa chỉ production. Thêm README, máy chủ local và bộ lệnh kiểm thử.

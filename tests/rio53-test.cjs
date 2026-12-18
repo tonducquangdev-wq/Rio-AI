@@ -16,9 +16,9 @@ const document={getElementById:id=>dom[id],querySelectorAll:(sel)=>sel==='.page'
 let apiCalls=0,pending=null,lastSignal=null,lastBody=null;
 const fakeResponse=()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({reply:"What is your favorite book?",translation:"Cuốn sách yêu thích của bạn là gì?",hint:"I like comics.",correction:"",explanation:""})}]}}]})});
 const fakeFetch=(url,opts)=>{apiCalls++;lastBody=JSON.parse(opts.body);lastSignal=opts.signal;if(apiCalls===1)return Promise.resolve(fakeResponse());return new Promise((resolve,reject)=>{pending=()=>resolve(fakeResponse());opts.signal.addEventListener("abort",()=>reject(Object.assign(Error("cancelled"),{name:"AbortError"})),{once:true})})};
-const storage=new Map([["rio-learning-v1",JSON.stringify({days:{},recent:[],saved:[],settings:{chatStyle:"lesson",chatLanguage:"en-US"}})]]);if(process.env.RIO_MIGRATION_TEST){
+const storage=new Map([["rio-learning-v1",JSON.stringify({days:{},recent:[],saved:[],settings:{chatStyle:"lesson",chatLanguage:"en-US",auto:true,rate:.65,voiceEn:"legacy-en",voiceVi:"legacy-vi"}})]]);if(process.env.RIO_MIGRATION_TEST){
  storage.delete("rio-learning-v1");
- storage.set("vector-learning-v1",JSON.stringify({days:{"2026-01-01":4},recent:[],saved:["0-0-0"],settings:{chatStyle:"lesson",chatLanguage:"en-US",eyeColor:"cyan"}}));
+ storage.set("vector-learning-v1",JSON.stringify({days:{"2026-01-01":4},recent:[],saved:["0-0-0"],settings:{chatStyle:"lesson",chatLanguage:"en-US",eyeColor:"cyan",translation:false,auto:true,rate:.65,voiceEn:"legacy-en",voiceVi:"legacy-vi"}}));
  storage.set("vector-free-v2",JSON.stringify({mode:"free",topic:0,turns:[{role:"user",text:"My name is Quang"}],profile:{name:"Quang",interest:""},last:{reply:"Hi Quang!",translation:"Chào Quang",hint:"Hello",language:"en-US"}}));
 }
 const recs=[],spoken=[],timers=new Map;let timerId=0;
@@ -36,7 +36,7 @@ class Rec{
  error(error){this.onerror?.({error})}
 }
 let voiceFault=null;
-const synth={getVoices:()=>[{lang:'en-US',name:'Samantha'}],speak(u){assert.equal(activeRecs,0,'speech with mic open');spoken.push(u);if(voiceFault){const code=voiceFault;voiceFault=null;u.onerror?.({error:code});return}u.onstart?.()},cancel(){this.cancelled=(this.cancelled||0)+1}};
+const synth={getVoices:()=>[{lang:'en-US',name:'Other English',voiceURI:'legacy-en'},{lang:'en-US',name:'Samantha',localService:true},{lang:'vi-VN',name:'Other Vietnamese',voiceURI:'legacy-vi'},{lang:'vi-VN',name:'Linh',localService:true}],speak(u){assert.equal(activeRecs,0,'speech with mic open');spoken.push(u);if(voiceFault){const code=voiceFault;voiceFault=null;u.onerror?.({error:code});return}u.onstart?.()},cancel(){this.cancelled=(this.cancelled||0)+1}};
 let now=Date.now();class TestDate extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}};
 const ctx={console,JSON,Date:TestDate,Math,Array,Object,RegExp,String,Number,Error,Intl,AbortController,setTimeout:fakeSet,clearTimeout:fakeClear,Event:class{constructor(type){this.type=type}},confirm:()=>true,
 localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},innerWidth:400,navigator:{userAgent:process.env.RIO_IOS_TEST?'iPhone':'Chrome',audioSession:{type:'auto'},clipboard:{writeText:async()=>{}}},location:{reload(){}},SpeechRecognition:Rec,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis:synth,document,fetch:fakeFetch,addEventListener(){},scrollTo(){}};
@@ -44,7 +44,11 @@ ctx.window=ctx;vm.createContext(ctx);
 for(const f of ['app.js','voice.js','memory.js','free.js','handsfree.js','robot-ui.js','pwa.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),ctx);
 const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
 (async()=>{
+ const prefs=JSON.parse(storage.get('rio-learning-v1')).settings;
+ for(const key of ['auto','rate','voiceEn','voiceVi'])assert(!Object.hasOwn(prefs,key),'obsolete preference: '+key);
+ assert.equal(spoken.length,0,'no audio on initialization, even with old auto setting');
  if(process.env.RIO_MIGRATION_TEST){
+   assert.equal(prefs.translation,false);assert.equal(dom['show-translation'].checked,false);
    assert.equal(dom.total.textContent,"4");assert.equal(dom["progress-saved"].textContent,"1");assert.equal(JSON.parse(storage.get("rio-learning-v1")).settings.eyeColor,"cyan");
    assert.match(JSON.parse(storage.get("rio-free-v2")).turns[0].text,/Quang/);assert(!storage.has("vector-learning-v1"));assert(!storage.has("vector-free-v2"));
    assert.equal(apiCalls,0);assert.equal(activeRecs,0);
@@ -54,7 +58,7 @@ const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
    assert(ctx.rioVoice.ios);
    assert(!ctx.rioHandsfree.running);assert.equal(activeRecs,0);assert.equal(spoken.length,0);
    dom['robot-touch'].click();
-   assert(ctx.rioHandsfree.running);assert.equal(ctx.rioHandsfree.phase,'speak');assert.match(spoken.at(-1).text,/Hi! I'm Rio/);assert.equal(activeRecs,0);assert.equal(ctx.navigator.audioSession.type,'playback');
+   assert(ctx.rioHandsfree.running);assert.equal(ctx.rioHandsfree.phase,'speak');assert.match(spoken.at(-1).text,/Hi! I'm Rio/);assert.equal(spoken.at(-1).rate,1.1);assert.equal(spoken.at(-1).voice.name,'Samantha');assert.equal(activeRecs,0);assert.equal(ctx.navigator.audioSession.type,'playback');
    spoken.at(-1).onend();runTimer(650);assert.equal(activeRecs,1);assert.equal(ctx.navigator.audioSession.type,'play-and-record');
    let r=recs.at(-1);voiceFault='not-allowed';r.result('I from Vietnam');r.end();await tick();
    assert(!ctx.rioHandsfree.running);assert.equal(activeRecs,0);assert.equal(dom['face-retry'].hidden,false);assert.match(dom['face-en'].textContent,/I'm from Vietnam/);assert.equal(dom['face-subtitles'].hidden,false);
@@ -78,7 +82,7 @@ const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
  dom['robot-touch'].click();assert(ctx.rioHandsfree.running);assert.equal(dom['robot-touch'].attrs['aria-pressed'],'true');assert.equal(activeRecs,1);assert.equal(recs.length,2);
  let r=recs.at(-1);r.result('I from',false);assert.equal(spoken.length,0);assert.equal(dom.total.textContent,'0');
  r.result('I from Vietnam');assert.equal(spoken.length,0);assert.equal(dom.total.textContent,'0');r.end();await tick();
- assert.equal(activeRecs,0);assert.equal(dom.total.textContent,'1');assert.equal(spoken.length,1);assert.match(spoken[0].text,/I'm from Vietnam/);
+ assert.equal(activeRecs,0);assert.equal(dom.total.textContent,'1');assert.equal(spoken.length,1);assert.match(spoken[0].text,/I'm from Vietnam/);assert.equal(spoken[0].rate,1.1);assert.equal(spoken[0].voice.name,'Samantha');
  const voice=spoken[0];voice.onend();runTimer(400);assert.equal(recs.length,3);assert.equal(activeRecs,1);
  r=recs.at(-1);r.result('My name is Quang');r.end();await tick();assert.equal(dom.total.textContent,'2');assert.match(spoken.at(-1).text,/Quang/);
  const callback=spoken.at(-1).onend;dom['focus-handsfree'].click();assert(!ctx.rioHandsfree.running);callback();assert.equal(activeRecs,0);
@@ -119,7 +123,7 @@ const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
  const beforeCasual=dom.total.textContent;
  dom['tab-manage'].click();dom['chat-style'].value='casual';dom['chat-language'].value='vi-VN';dom['chat-style'].dispatchEvent({type:'change'});dom['tab-robot'].click();
  assert(ctx.rioFree.isCasual());assert.match(dom.prompt.textContent,/Chào bạn/i);
- dom['robot-touch'].click();r=recs.at(-1);assert.equal(r.lang,'vi-VN');r.result('Kể chuyện cười đi');r.end();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert.match(spoken.at(-1).text,/robot/);assert.equal(dom.total.textContent,beforeCasual);assert(dom.feedback.hidden);
+ dom['robot-touch'].click();r=recs.at(-1);assert.equal(r.lang,'vi-VN');r.result('Kể chuyện cười đi');r.end();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert.equal(spoken.at(-1).rate,1.1);assert.equal(spoken.at(-1).voice.name,'Linh');assert.match(spoken.at(-1).text,/robot/);assert.equal(dom.total.textContent,beforeCasual);assert(dom.feedback.hidden);
  spoken.at(-1).onend();runTimer(400);r=recs.at(-1);r.result('Nói tiếng Anh');r.end();await tick();assert.equal(spoken.at(-1).lang,'en-US');assert.match(spoken.at(-1).text,/chat in English/);spoken.at(-1).onend();runTimer(400);r=recs.at(-1);assert.equal(r.lang,'en-US');
  r.result('I from Vietnam');r.end();await tick();assert(!spoken.at(-1).text.includes('Try saying'));assert.equal(dom.total.textContent,beforeCasual);
  spoken.at(-1).onend();runTimer(400);r=recs.at(-1);r.result('Vietnamese please');r.end();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert.match(dom.history.textContent,/Kể chuyện cười đi/);spoken.at(-1).onend();runTimer(400);r=recs.at(-1);assert.equal(r.lang,'vi-VN');r.result('Dừng lại');r.end();await tick();assert(!ctx.rioHandsfree.running);
@@ -141,9 +145,28 @@ const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
  assert(!html.includes('class="face-mouth"'));assert.equal((html.match(/class="face-eye face-eye-/g)||[]).length,2);
  assert(!/\.face-stage[^{}]*\.face-eye-(?:left|right)/.test(css));
  console.log('PASS: unclear speech clarification before AI, combined final segments, symmetric face and no dots.');
- dom['tab-manage'].click();dom['test-voice'].click();assert.equal(spoken.at(-1).text,"Hi! I'm Rio. It's nice to talk with you.");assert.equal(spoken.at(-1).lang,'en-US');spoken.at(-1).onend();
- dom['test-voice-vi'].click();assert.equal(spoken.at(-1).text,"Chào bạn! Mình là Rio, rất vui được trò chuyện cùng bạn.");assert.equal(spoken.at(-1).lang,'vi-VN');spoken.at(-1).onend();
- console.log('PASS: both voice previews use neutral friendly pronouns.');
+ // Simplified settings: no voice card or obsolete controls, translation and wake remain.
+ for(const id of ['test-voice','test-voice-vi','voice-en','voice-vi','voice-rate','rate-val','auto-speak','voice-device-status'])assert(!dom[id],id);
+ assert(!html.includes('<h2>Giọng nói</h2>'));
+ assert(dom['wake-toggle']);assert(dom['show-translation']);
+ const beforeSettings=spoken.length;
+ dom['tab-manage'].click();
+ dom['show-translation'].onchange({target:{checked:false}});assert(dom.translation.hidden);
+ assert.equal(JSON.parse(storage.get('rio-learning-v1')).settings.translation,false);
+ dom['show-translation'].onchange({target:{checked:true}});assert.equal(dom.translation.hidden,false);
+ dom.disconnect.click();dom['chat-style'].value='lesson';dom['chat-style'].dispatchEvent({type:'change'});
+ assert.equal(spoken.length,beforeSettings,'opening/changing management settings must be silent');
+ dom['tab-robot'].click();dom['mode-guided'].click();
+ assert.equal(spoken.length,beforeSettings,'switching modes must be silent');
+ // Guided next and explicit listening use the normal rate; slow remains available.
+ dom['next'].click();assert.equal(spoken.length,beforeSettings+1);assert.equal(spoken.at(-1).rate,1.1);spoken.at(-1).onend();
+ dom['hear'].click();assert.equal(spoken.at(-1).rate,1.1);spoken.at(-1).onend();
+ dom['slow'].click();assert.equal(spoken.at(-1).rate,.7);spoken.at(-1).onend();
+ dom['mode-free'].click();const beforeManual=spoken.length;
+ dom.answer.value='I like music';dom['answer-form'].requestSubmit();await tick();
+ assert.equal(spoken.length,beforeManual+1);assert.equal(spoken.at(-1).rate,1.1);spoken.at(-1).onend();
+ assert.equal(activeRecs,0);
+ console.log('PASS: simplified settings, obsolete preference migration, automatic bilingual voices and 1.10x rate, translation retained, no startup speech, guided/manual auto speech and slow playback.');
  console.log('PASS: casual Vietnamese and English, voice language switching, separate conversation history, casual prompt, no automatic grading.');
  console.log('PASS: local mistake notebook, scheduled review, voice commands, exact transcript practice, interrupt-and-resume, stop and no extra API calls.');
  console.log('PASS: 2-tab UI, local preferences, tap face control, wake gating, wake greeting, animated empathy state, management stop, continuous silence retry & proactive no-API prompt.');
