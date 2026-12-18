@@ -31,6 +31,7 @@
   }
   function showTranscript(text){
     $("handsfree-transcript").textContent=text;$("handsfree-transcript").hidden=!text;
+    $("live-heard").hidden=!text||!running;$("live-heard").textContent=text?"Rio nghe: "+text.replace(/^Bạn: /,""):"";
     $("focus-transcript").textContent=text||(chatLanguage()==="vi-VN"?"Tán gẫu tự nhiên nha.":"Nói tiếng Anh tự nhiên.");
   }
   function renderButtons(){
@@ -52,7 +53,7 @@
   }
   function stop(message="Đã dừng. Bật lại khi bạn muốn luyện tiếp."){
     if(!running)return;
-    running=false;generation++;clearTimers();reviewPending=null;window.rioUI?.review(null);
+    running=false;$("live-heard").hidden=true;generation++;clearTimers();reviewPending=null;window.rioUI?.review(null);
     if(wakeLock){const lock=wakeLock;wakeLock=null;try{Promise.resolve(lock.release()).catch(()=>{})}catch{}}
     const old=rec;rec=null;if(old){old.onstart=old.onresult=old.onerror=old.onend=old.onspeechend=null;try{old.abort()}catch{}}
     if(utterance){utterance=null;window.rioVoice?.cancel();}
@@ -88,7 +89,7 @@
     try{thisRec=new Recognition()}catch{stop("Trình duyệt không thể mở micro. Hãy thử bằng Safari.");return;}
     rec=thisRec;
     thisRec.lang=reviewPending?"en-US":chatLanguage();thisRec.continuous=false;thisRec.interimResults=true;thisRec.maxAlternatives=1;
-    let finalText="", failure=null, sawFinal=false, listenStarted=Date.now();
+    let finalText="", confidence=null, failure=null, sawFinal=false, listenStarted=Date.now();
     const currentRec=()=>valid(token)&&rec===thisRec;
     setPhase(waiting()?"standby":"listen","Đang mở micro…");
     if(listenTimer!==null)clearTimeout(listenTimer);
@@ -109,23 +110,24 @@
       // that never deliver an end event.
     };
     thisRec.onresult=e=>{
-      if(!currentRec()||sawFinal)return;
-      let finals=[],interims=[];
+      if(!currentRec())return;
+      let finals=[],interims=[],confidences=[];
       for(let i=0;i<e.results.length;i++){
         const r=e.results[i], t=r?.[0]?.transcript;
         if(typeof t!=="string")continue;
         (r.isFinal?finals:interims).push(t.trim());
+        if(r.isFinal&&Number.isFinite(r[0].confidence)&&r[0].confidence>0)confidences.push(r[0].confidence);
       }
       const partial=[...finals,...interims].join(" ").trim();
       if(partial&&!waiting())showTranscript(partial.slice(0,600));
       if(finals.length){
         finalText=finals.join(" ").trim().slice(0,600);
-        sawFinal=!!finalText;
+        sawFinal=!!finalText;confidence=confidences.length?Math.min(...confidences):null;
         if(sawFinal){
           setPhase(waiting()?"standby":"listen",waiting()?"Chờ lời gọi Hey Rio":"Đã nghe xong");
           // Some implementations automatically close after a final result;
           // stop only if they haven't done so. Submission waits for onend.
-          endTimer=setTimeout(()=>{if(currentRec()){try{thisRec.stop()}catch{}}},220);
+          clearTimeout(endTimer);endTimer=setTimeout(()=>{if(currentRec()){try{thisRec.stop()}catch{}}},650);
         }
       }
     };
@@ -158,7 +160,7 @@
         setPhase(waiting()?"standby":"listen",waiting()?"Đang chờ Hey Rio":"Đang lắng nghe");
         scheduleListen(token,1000);return;
       }
-      silenceCount=0;quickSilences=0;processTurn(token,finalText);
+      silenceCount=0;quickSilences=0;processTurn(token,finalText,confidence);
     };
     window.rioVoice?.route("play-and-record");
     try{thisRec.start()}catch{stop("Không thể tự mở lại micro. Trình duyệt có thể yêu cầu bạn chạm khuôn mặt Rio lần nữa.");}
@@ -201,7 +203,7 @@
     window.rioUI?.emotion("thoughtful");showTranscript("Ôn tập: "+item.correct);
     speakThen("Let's practice a sentence. Please say: "+item.correct,token,()=>listen(token),Math.min(.8,Number(state.settings.rate)||.9));
   }
-  async function processTurn(token,text){
+  async function processTurn(token,text,confidence=null){
     if(!valid(token))return;
     const clean=text.trim();
     const command=clean.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z\s]/g,"").trim().replace(/\bryo\b/g,"rio");
@@ -231,7 +233,7 @@
       const target=toEnglish?"en-US":toVietnamese?"vi-VN":null;
       if(target&&window.rioFree.switchSpokenLanguage(target)){
         window.rioUI?.emotion("happy");
-        speakThen(target==="en-US"?"Sure! Let's chat in English.":"Được rồi fen, tán gẫu bằng tiếng Việt nhé!",token,()=>listen(token),Number(state.settings.rate)||.9,target);return;
+        speakThen(target==="en-US"?"Sure! Let's chat in English.":"Được rồi bạn, tán gẫu bằng tiếng Việt nhé!",token,()=>listen(token),Number(state.settings.rate)||.9,target);return;
       }
     }
     const repeat=["say that again","repeat","repeat please","please repeat","can you repeat that","could you say that again","say it again"];
@@ -257,6 +259,12 @@
       if(verdict!=="retry"){reviewPending=null;window.rioUI?.review(null);scheduleListen(token,400);return;}
       showTranscript("Cùng thử lại: "+item.correct);window.rioUI?.emotion("thoughtful");
       speakThen("Good try. Let's say it again: "+item.correct,token,()=>listen(token),.75);return;
+    }
+    // Positive confidence scores vary by engine. Zero or missing scores are
+    // treated as unavailable (common on Safari); only clearly low scores ask again.
+    if(confidence!==null&&confidence<.35){
+      showTranscript("Bạn: "+text);window.rioUI?.emotion("thoughtful");
+      const lang=chatLanguage();speakThen(lang==="vi-VN"?"Mình nghe chưa rõ. Bạn nói lại giúp mình nhé?":"I didn't quite catch that. Could you say it again?",token,()=>listen(token),Number(state.settings.rate)||.9,lang);return;
     }
     setPhase("think","Đang suy nghĩ");
     showTranscript("Bạn: "+text);$("answer").value=text;
@@ -305,7 +313,7 @@
       // A real, short audible utterance made while the tap is active gives
       // Safari its user gesture before any asynchronous recognition/API work.
       attemptedActivation=true;
-      speakThen(chatLanguage()==="vi-VN"?"Chào fen!":"Hi! I'm Rio.",token,()=>listen(token),Number(state.settings.rate)||.9,chatLanguage(),true);
+      speakThen(chatLanguage()==="vi-VN"?"Chào bạn!":"Hi! I'm Rio.",token,()=>listen(token),Number(state.settings.rate)||.9,chatLanguage(),true);
     }else listen(token);
     if(valid(token))keepScreenAwake(token);
   }

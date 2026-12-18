@@ -118,15 +118,32 @@ const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
  // New casual mode: bilingual switching, no forced correction or study counters.
  const beforeCasual=dom.total.textContent;
  dom['tab-manage'].click();dom['chat-style'].value='casual';dom['chat-language'].value='vi-VN';dom['chat-style'].dispatchEvent({type:'change'});dom['tab-robot'].click();
- assert(ctx.rioFree.isCasual());assert.match(dom.prompt.textContent,/fen/i);
+ assert(ctx.rioFree.isCasual());assert.match(dom.prompt.textContent,/Chào bạn/i);
  dom['robot-touch'].click();r=recs.at(-1);assert.equal(r.lang,'vi-VN');r.result('Kể chuyện cười đi');r.end();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert.match(spoken.at(-1).text,/robot/);assert.equal(dom.total.textContent,beforeCasual);assert(dom.feedback.hidden);
  spoken.at(-1).onend();runTimer(400);r=recs.at(-1);r.result('Nói tiếng Anh');r.end();await tick();assert.equal(spoken.at(-1).lang,'en-US');assert.match(spoken.at(-1).text,/chat in English/);spoken.at(-1).onend();runTimer(400);r=recs.at(-1);assert.equal(r.lang,'en-US');
  r.result('I from Vietnam');r.end();await tick();assert(!spoken.at(-1).text.includes('Try saying'));assert.equal(dom.total.textContent,beforeCasual);
  spoken.at(-1).onend();runTimer(400);r=recs.at(-1);r.result('Vietnamese please');r.end();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert.match(dom.history.textContent,/Kể chuyện cười đi/);spoken.at(-1).onend();runTimer(400);r=recs.at(-1);assert.equal(r.lang,'vi-VN');r.result('Dừng lại');r.end();await tick();assert(!ctx.rioHandsfree.running);
  // Gemini connection and request use casual instructions, no obligatory question or correction.
  dom['tab-manage'].click();dom['connect-open'].click();dom['api-key'].value='FAKE-TEST-KEY-NEVER-SENT-TO-GOOGLE';dom['api-consent'].checked=true;const connecting=dom['connect-test'].click();await tick();pending();await connecting;assert(ctx.rioFree.isConnected());
- assert.match(lastBody.systemInstruction.parts[0].text,/You are Rio/);assert.match(lastBody.systemInstruction.parts[0].text,/natural conversational Vietnamese/);assert.match(lastBody.systemInstruction.parts[0].text,/not a teacher/);
- dom['tab-robot'].click();dom['robot-touch'].click();r=recs.at(-1);r.result('Hôm nay mình có chuyện vui');r.end();await tick();assert.match(lastBody.systemInstruction.parts[0].text,/only ask a follow-up if it fits/);pending();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert(dom.feedback.hidden);assert.equal(dom.total.textContent,beforeCasual);dom['face-stop'].click();
+ assert.match(lastBody.systemInstruction.parts[0].text,/You are Rio/);assert.match(lastBody.systemInstruction.parts[0].text,/natural conversational Vietnamese/);assert.match(lastBody.systemInstruction.parts[0].text,/call the user bạn and refer to yourself as mình/);assert.match(lastBody.systemInstruction.parts[0].text,/not a teacher/);
+ dom['tab-robot'].click();dom['robot-touch'].click();r=recs.at(-1);r.result('Hôm nay mình có chuyện vui');r.end();await tick();assert.match(lastBody.systemInstruction.parts[0].text,/only ask a follow-up if it fits/);assert.match(lastBody.systemInstruction.parts[0].text,/latest clear user message/);assert.match(lastBody.systemInstruction.parts[0].text,/natural everyday Vietnamese/);pending();await tick();assert.equal(spoken.at(-1).lang,'vi-VN');assert(dom.feedback.hidden);assert.equal(dom.total.textContent,beforeCasual);dom['face-stop'].click();
+ // Poor recognition must ask for repetition without adding a turn or sending it to Gemini.
+ dom['robot-touch'].click();r=recs.at(-1);let callsAtClarification=apiCalls;
+ const low=[{transcript:'Lulu thích nhạc đồ chơi',confidence:.18}];low.isFinal=true;r.onresult({results:[low],resultIndex:0});r.end();await tick();
+ assert.equal(apiCalls,callsAtClarification);assert.match(spoken.at(-1).text,/nghe chưa rõ/);assert.match(dom['live-heard'].textContent,/Lulu thích nhạc đồ chơi/);
+ spoken.at(-1).onend();runTimer(400);r=recs.at(-1);
+ const first=[{transcript:'Tôi có một chú chó',confidence:.94}];first.isFinal=true;
+ const second=[{transcript:'tên LuLu',confidence:.92}];second.isFinal=true;
+ r.onresult({results:[first],resultIndex:0});r.onresult({results:[first,second],resultIndex:1});r.end();await tick();
+ assert.equal(apiCalls,callsAtClarification+1);assert.equal(lastBody.contents.at(-1).parts.at(-1).text,'Tôi có một chú chó tên LuLu');
+ pending();await tick();dom['face-stop'].click();assert(dom['live-heard'].hidden);
+ const html=fs.readFileSync('dist/index.html','utf8'),css=fs.readFileSync('dist/style.css','utf8');
+ assert(!html.includes('class="face-mouth"'));assert.equal((html.match(/class="face-eye face-eye-/g)||[]).length,2);
+ assert(!/\.face-stage[^{}]*\.face-eye-(?:left|right)/.test(css));
+ console.log('PASS: unclear speech clarification before AI, combined final segments, symmetric face and no dots.');
+ dom['tab-manage'].click();dom['test-voice'].click();assert.equal(spoken.at(-1).text,"Hi! I'm Rio. It's nice to talk with you.");assert.equal(spoken.at(-1).lang,'en-US');spoken.at(-1).onend();
+ dom['test-voice-vi'].click();assert.equal(spoken.at(-1).text,"Chào bạn! Mình là Rio, rất vui được trò chuyện cùng bạn.");assert.equal(spoken.at(-1).lang,'vi-VN');spoken.at(-1).onend();
+ console.log('PASS: both voice previews use neutral friendly pronouns.');
  console.log('PASS: casual Vietnamese and English, voice language switching, separate conversation history, casual prompt, no automatic grading.');
  console.log('PASS: local mistake notebook, scheduled review, voice commands, exact transcript practice, interrupt-and-resume, stop and no extra API calls.');
  console.log('PASS: 2-tab UI, local preferences, tap face control, wake gating, wake greeting, animated empathy state, management stop, continuous silence retry & proactive no-API prompt.');

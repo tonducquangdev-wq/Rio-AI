@@ -23,12 +23,13 @@ const deliver=async m=>{socket.onmessage({data:JSON.stringify(m)});await tick()}
 (async()=>{
  assert(!socket);await env.rioHandsfree.start();assert(env.rioHandsfree.running);socket.onopen();
  assert.equal(socket.sent[0].setup.model,"models/gemini-4-live");assert.equal(socket.sent[0].setup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,"Puck");
+ assert.match(socket.sent[0].setup.systemInstruction.parts[0].text,/address the user as bạn and refer to yourself as mình/);assert.match(socket.sent[0].setup.systemInstruction.parts[0].text,/never import older unrelated topics/);
  await deliver({setupComplete:{}});assert.equal(env.rioHandsfree.phase,"listen");
  const arr=new Float32Array(480).fill(.2);const mic=()=>ctxAudio.processor.onaudioprocess({inputBuffer:{getChannelData:()=>arr}});
  mic();assert.equal(atob(socket.sent.at(-1).realtimeInput.audio.data).length,320);
  await deliver({serverContent:{inputTranscription:{text:"Chào Rio"}}});assert.equal($("live-heard").textContent,"Rio nghe: Chào Rio");
  const audio={inlineData:{mimeType:"audio/pcm;rate=24000",data:btoa("\0\0".repeat(240))}};
- await deliver({serverContent:{modelTurn:{parts:[audio]},outputTranscription:{text:"Chào fen!"}}});assert.equal(env.rioHandsfree.phase,"speak");
+ await deliver({serverContent:{modelTurn:{parts:[audio]},outputTranscription:{text:"Chào bạn!"}}});assert.equal(env.rioHandsfree.phase,"speak");
  mic();assert(socket.sent.at(-1).realtimeInput.audio);
  await deliver({serverContent:{interrupted:true}});assert(sources[0].stopped);assert.equal(env.rioHandsfree.phase,"listen");
  await deliver({serverContent:{outputTranscription:{text:"Rio nghe đây."},turnComplete:true}});assert.equal(remembered[0][1],"Rio nghe đây.");

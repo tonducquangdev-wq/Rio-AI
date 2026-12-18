@@ -1,14 +1,14 @@
 "use strict";
 // Version isolated, public non-personal static assets only. Never cache
 // HTML, authenticated navigation responses, API requests or conversation data.
-const CACHE="rio-static-600";
+const CACHE="rio-static-610";
 const ROOT=new URL("./",self.location.href);
 const ASSETS=new Map([
-  ["app.js?v=600",/javascript|ecmascript/],["voice.js?v=600",/javascript|ecmascript/],
-  ["memory.js?v=600",/javascript|ecmascript/],["free.js?v=600",/javascript|ecmascript/],
-  ["handsfree.js?v=600",/javascript|ecmascript/],["robot-ui.js?v=600",/javascript|ecmascript/],
-  ["live.js?v=600",/javascript|ecmascript/],["pwa.js?v=600",/javascript|ecmascript/],["style.css?v=600",/text\/css/],
-  ["manifest.json?v=600",/json/],["icon.png",/image\/png/],["icon-192.png",/image\/png/],
+  ["app.js?v=610",/javascript|ecmascript/],["voice.js?v=610",/javascript|ecmascript/],
+  ["memory.js?v=610",/javascript|ecmascript/],["free.js?v=610",/javascript|ecmascript/],
+  ["handsfree.js?v=610",/javascript|ecmascript/],["robot-ui.js?v=610",/javascript|ecmascript/],
+  ["live.js?v=610",/javascript|ecmascript/],["pwa.js?v=610",/javascript|ecmascript/],["style.css?v=610",/text\/css/],
+  ["manifest.json?v=610",/json/],["icon.png",/image\/png/],["icon-192.png",/image\/png/],
   ["wallpaper-preview.png",/image\/png/],["rio-wallpaper.png",/image\/png/]
 ].map(([path,type])=>[new URL(path,ROOT).href,type]));
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE))});

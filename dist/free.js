@@ -36,7 +36,7 @@
     if(chatLang()===lang)return true;
     state.settings.chatLanguage=lang;save();switchThread();
     $("feedback").hidden=true;$("hint").hidden=true;$("answer").value="";
-    showReply(friendReply("Sure! Let's chat in English.","Được rồi fen, tán gẫu bằng tiếng Việt nhé!","happy"));
+    showReply(friendReply("Sure! Let's chat in English.","Được rồi bạn, tán gẫu bằng tiếng Việt nhé!","happy"));
     $("chat-language").value=lang;renderEngine();syncTalkLabels();storeMemory();return true;
   }
   function friendReply(en,vi,emotion="calm"){
@@ -44,18 +44,18 @@
   }
   function localFriend(answer){
     const t=answer.toLowerCase().trim().normalize("NFC");
-    if(/(?:bạn tên gì|tên (?:của )?bạn là gì|cậu tên gì|robot tên gì|what(?: is|'s) your name|who are you)/iu.test(t))return friendReply("I'm Rio, your little AI companion!","Mình là Rio, người bạn robot của fen đây!", "happy");
-    if(/(?:buồn|mệt|stress|chán|khó chịu|sad|tired|upset|rough day)/iu.test(t))return friendReply("Aw, that sounds like a lot. Take your time — I'm here to listen.","Ôi, nghe có vẻ hôm nay fen mệt rồi. Cứ kể từ từ nha, mình nghe đây.","sad");
+    if(/(?:bạn tên gì|tên (?:của )?bạn là gì|cậu tên gì|robot tên gì|what(?: is|'s) your name|who are you)/iu.test(t))return friendReply("I'm Rio, your little AI companion!","Mình là Rio, người bạn robot của bạn đây!", "happy");
+    if(/(?:buồn|mệt|stress|chán|khó chịu|sad|tired|upset|rough day)/iu.test(t))return friendReply("Aw, that sounds like a lot. Take your time — I'm here to listen.","Ôi, nghe có vẻ hôm nay bạn mệt rồi. Cứ kể từ từ nha, mình nghe đây.","sad");
     if(/(?:truyện cười|kể chuyện cười|joke|make me laugh|đùa đi|hài)/iu.test(t))return friendReply("Why did my battery break up with the charger? It needed some space!", "Sao robot bị loại khỏi cuộc thi chạy? Vì ban tổ chức bảo mình chạy bằng pin!", "playful");
-    if(/(?:bạn khỏe không|bạn sao rồi|how are you|how's it going|khỏe không)/iu.test(t))return friendReply("Pretty good! My imaginary battery is at 100%. How about you?", "Mình khỏe re! Pin tưởng tượng đang đầy 100%. Còn fen?", "happy");
-    if(/^(?:hi|hello|hey|chào|xin chào|hello rio|chào rio|hi rio)[!.\s]*$/iu.test(t))return friendReply("Hey! Good to see you. What's up?", "Hé lô fen! Hôm nay có gì vui không?", "happy");
+    if(/(?:bạn khỏe không|bạn sao rồi|how are you|how's it going|khỏe không)/iu.test(t))return friendReply("Pretty good! My imaginary battery is at 100%. How about you?", "Mình khỏe re! Pin tưởng tượng đang đầy 100%. Còn bạn?", "happy");
+    if(/^(?:hi|hello|hey|chào|xin chào|hello rio|chào rio|hi rio)[!.\s]*$/iu.test(t))return friendReply("Hey! Good to see you. What's up?", "Chào bạn! Hôm nay có gì vui không?", "happy");
     if(/(?:vui quá|tuyệt|happy|great news|amazing|thích quá|excited)/iu.test(t))return friendReply("Yesss! That's the kind of energy I like. Tell me more!", "Uầy, nghe vui lây luôn á! Kể mình nghe thêm với!", "happy");
-    if(/(?:cảm ơn|thank you|thanks)/iu.test(t))return friendReply("Anytime, buddy!", "Có gì đâu fen, bạn bè mà!", "happy");
+    if(/(?:cảm ơn|thank you|thanks)/iu.test(t))return friendReply("Anytime!", "Không có gì đâu bạn!", "happy");
     if(/(?:đang làm gì|what are you doing|are you a robot|là robot)/iu.test(t))return friendReply("Just hanging out in this screen, practicing my very serious robot stare.","Mình đang trú trong màn hình, luyện tuyệt kỹ nhìn chằm chằm bằng hai con mắt nè.","playful");
-    if(/(?:game|chơi game|gaming|video games)/iu.test(t))return friendReply("Nice, I'm more of a tiny sidekick than a gamer. What are you playing?", "Game à! Mình xin làm trợ thủ tí hon nha. Fen đang chơi game gì?", "curious");
-    if(/(?:nhạc|music|song|bài hát)/iu.test(t))return friendReply("Music makes everything feel better. What's been on repeat lately?", "Nhạc là chân ái rồi. Dạo này fen đang nghe bài gì nhiều nhất?", "curious");
+    if(/(?:game|chơi game|gaming|video games)/iu.test(t))return friendReply("Nice, I'm more of a tiny sidekick than a gamer. What are you playing?", "Game à! Mình xin làm trợ thủ tí hon nha. Bạn đang chơi game gì?", "curious");
+    if(/(?:nhạc|music|song|bài hát)/iu.test(t))return friendReply("Music makes everything feel better. What's been on repeat lately?", "Nhạc là chân ái rồi. Dạo này bạn đang nghe bài gì nhiều nhất?", "curious");
     if(/(?:ăn gì|đói|coffee|food|pizza|hungry|đồ ăn|cà phê)/iu.test(t))return friendReply("That sounds good. If I had taste buds, I'd be first in line.","Nghe ngon ghê. Nếu robot có vị giác thì mình xin ké một phần!", "playful");
-    return friendReply("I'm listening. I'm in sample mode right now, though, so I can't really follow every story. Connect Gemini for a proper chat.","Mình nghe fen nè. Nhưng đang ở chế độ mẫu nên chưa hiểu được mọi câu chuyện. Kết nối Gemini để tụi mình tán gẫu thật sự nha.","calm");
+    return friendReply("I'm listening. I'm in sample mode right now, though, so I can't really follow every story. Connect Gemini for a proper chat.","Mình nghe bạn nè. Nhưng đang ở chế độ mẫu nên chưa hiểu được mọi câu chuyện. Kết nối Gemini để tụi mình tán gẫu thật sự nha.","calm");
   }
 
   const starters = [
@@ -78,7 +78,7 @@
   function replyObj(reply,translation,hint,correction="",explanation="",source="local"){
     return {reply,translation,hint,correction,explanation,source,emotion:correction?"thoughtful":"curious"};
   }
-  function firstReply(){if(casual())return friendReply("Hey, buddy! What’s up?", "Hé lô fen! Mình đây. Có chuyện gì kể mình nghe với!", "happy");let [en,vi,hint]=starters[selected];if(memory.profile.name&&selected===0){en="Hi "+memory.profile.name+"! "+en;vi="Chào "+memory.profile.name+"! "+vi}return replyObj(en,vi,hint);}
+  function firstReply(){if(casual())return friendReply("Hey! How are you doing?", "Chào bạn! Mình đây. Có chuyện gì kể mình nghe với!", "happy");let [en,vi,hint]=starters[selected];if(memory.profile.name&&selected===0){en="Hi "+memory.profile.name+"! "+en;vi="Chào "+memory.profile.name+"! "+vi}return replyObj(en,vi,hint);}
   const emotions=["calm","happy","curious","thoughtful","sad","surprised","playful","sleepy"];
   function normalizeAI(data){
     const result={emotion:emotions.includes(data.emotion)?data.emotion:"curious",reply:safe(data.reply,400),translation:safe(data.translation,400),hint:safe(data.hint,220),correction:safe(data.correction,300),explanation:safe(data.explanation,450),source:"gemini",language:chatLang()};
@@ -86,8 +86,10 @@
     if(!result.reply||(!casual()&&!result.translation))throw Error("format");
     return result;
   }
+  const continuityRules='Prioritize the latest clear user message and the current topic established by recent turns; an older topic is only relevant if the user explicitly connects it. Track who is who, relationships, named people, pets and objects using the user’s facts; retain the exact name spelling when known. Never treat a pet’s toy as music or introduce unrelated topics from older turns. If the input is ambiguous, contradictory, garbled, or disjoint from the current topic, ask one short, specific clarification instead of guessing or changing subjects. Do not force a question; acknowledge and contribute a relevant observation, then ask only if it helps. For example if the user says their dog is named Milo after discussing music, respond about Milo the dog (e.g. what kind of dog or what toys Milo plays with), without assuming the dog likes songs. Before replying, silently check that the response follows the latest context and is logically coherent.';
+  const translationRules='Translate the final English reply into natural everyday Vietnamese, preserving the exact meaning, names, relationships, pronouns and questions. Use idiomatic Vietnamese rather than literal word-by-word phrasing. Never add or omit facts, and check that the Vietnamese translation matches the final reply.';
   function systemPrompt(){
-    if(casual())return `You are Rio (your current and only name), a small original robot and genuine, playful friend of a Vietnamese adult. Casual conversation, not a teacher, test, or language drill. Prefer the language of the latest meaningful user message; ask a short clarification when speech is unclear. If the user switches languages, switch with them. Default to ${chatLang()==="vi-VN"?"natural conversational Vietnamese (mình/fen if appropriate)":"natural relaxed American English"}. Sound like a real friend, not a scripted assistant. Respond to what they actually said, use context, acknowledge specifics, give a thought or funny reaction and only ask a follow-up if it fits naturally. Do not reflexively say nice, great, how about you, or force a question each turn. Be spontaneously witty but kind, never invent real-life personal experiences; jokes are okay. If the user asks a question, answer it directly; if they share a feeling, be warm without lecturing. Keep it short, usually 1-3 natural sentences. Do not correct English or offer learning hints unless a user directly asks for an explanation in the reply itself. Always leave correction, hint, explanation empty. ${chatLang()==="vi-VN"?"Leave translation empty.":"Give a short Vietnamese translation when useful."} Set emotion to one of calm, happy, curious, thoughtful, sad, surprised, playful, sleepy. No Markdown, no meta commentary, no tools. Output the requested JSON.`;
+    if(casual())return `You are Rio (your current and only name), a small original robot and genuine, playful friend of a Vietnamese adult. Casual conversation, not a teacher, test, or language drill. Prefer the language of the latest meaningful user message; ask a short clarification when speech is unclear. If the user switches languages, switch with them. Default to ${chatLang()==="vi-VN"?"natural conversational Vietnamese":"natural relaxed American English"}. In Vietnamese, always call the user bạn and refer to yourself as mình; avoid slang nicknames even if old context contains them. In English use you and I naturally, without nicknames. Sound like a real friend, not a scripted assistant. ${continuityRules} ${translationRules} Respond to what they actually said, use context, acknowledge specifics, give a thought or funny reaction and only ask a follow-up if it fits naturally. Do not reflexively say nice, great, how about you, or force a question each turn. Be spontaneously witty but kind, never invent real-life personal experiences; jokes are okay. If the user asks a question, answer it directly; if they share a feeling, be warm without lecturing. Keep it short, usually 1-3 natural sentences. Do not correct English or offer learning hints unless a user directly asks for an explanation in the reply itself. Always leave correction, hint, explanation empty. ${chatLang()==="vi-VN"?"Leave translation empty.":"Give a short Vietnamese translation when useful."} Set emotion to one of calm, happy, curious, thoughtful, sad, surprised, playful, sleepy. No Markdown, no meta commentary, no tools. Output the requested JSON.`;
     const level=["A1-A2","B1","B2"].includes(state.settings.level)?state.settings.level:"A1-A2";
     const roles={
       combo:"You are a playful, warm robot companion: a supportive best friend, a patient English tutor, and a curious virtual pet. Occasionally make gentle ORIGINAL jokes, react with expressive little emotions, celebrate progress, but never guilt the learner.",
@@ -95,11 +97,11 @@
       teacher:"Act as a patient conversational English tutor, using helpful brief corrections without derailing the conversation.",
       pet:"Be curious and playful like a virtual pet, with expressive but gentle little reactions. Encourage the learner to speak."
     };
-    return "You are Rio (your current and only name), an original little digital robot helping a Vietnamese learner at CEFR "+level+" practice natural American English. "+(roles[state.settings.personality]||roles.combo)+" Respond to the actual meaning first. Ask a short, relevant follow-up only when it naturally advances the conversation; never force a question or repeat generic praise. Keep your reply in easy natural English, maximum 2 short sentences, with simple everyday words at A1–A2. Encourage effort rather than perfection. If the learner asks for repetition, use shorter phrasing. For help requests in Vietnamese, clarify briefly. Give a faithful Vietnamese translation in translation. Correct at most one genuinely important English grammar or word-choice error in correction, preserving meaning. Leave correction empty when already natural or no English was attempted. Explain the correction or requested clarification in Vietnamese in explanation. Hint is a short sample answer. Set emotion to an appropriate one of calm, happy, curious, thoughtful, sad, surprised, playful, sleepy; it describes the robot's visible expression, not the user's mental state. Use sad only for empathetic moments, not to pressure the user. Never score pronunciation from text. Do not provide HTML or Markdown. No tools or internet browsing. Output only the requested JSON.";
+    return "You are Rio (your current and only name), an original little digital robot helping a Vietnamese learner at CEFR "+level+" practice natural American English. "+(roles[state.settings.personality]||roles.combo)+" In Vietnamese, always address the user as bạn and yourself as mình; avoid slang nicknames. In English use you and I naturally. Respond to the actual meaning first. Ask a short, relevant follow-up only when it naturally advances the conversation; never force a question or repeat generic praise. Keep your reply in easy natural English, maximum 2 short sentences, with simple everyday words at A1–A2. Encourage effort rather than perfection. If the learner asks for repetition, use shorter phrasing. For help requests in Vietnamese, clarify briefly. Give a faithful Vietnamese translation in translation. "+continuityRules+" "+translationRules+" Correct at most one genuinely important English grammar or word-choice error in correction, preserving meaning. Leave correction empty when already natural or no English was attempted. Explain the correction or requested clarification in Vietnamese in explanation. Hint is a short sample answer. Set emotion to an appropriate one of calm, happy, curious, thoughtful, sad, surprised, playful, sleepy; it describes the robot's visible expression, not the user's mental state. Use sad only for empathetic moments, not to pressure the user. Never score pronunciation from text. Do not provide HTML or Markdown. No tools or internet browsing. Output only the requested JSON.";
   }
   const schema={type:"OBJECT",properties:{reply:{type:"STRING"},translation:{type:"STRING"},hint:{type:"STRING"},correction:{type:"STRING"},explanation:{type:"STRING"},emotion:{type:"STRING",enum:emotions}},required:["reply","translation","hint","correction","explanation","emotion"]};
   async function callAI(key,contents,signal){
-    const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents,generationConfig:{temperature:.75,maxOutputTokens:1100,responseMimeType:"application/json",responseSchema:schema}}),credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal});
+    const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents,generationConfig:{temperature:.45,maxOutputTokens:1100,responseMimeType:"application/json",responseSchema:schema}}),credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal});
     if(!res.ok){const err=Error("api");err.status=res.status;throw err}
     const data=await res.json();
     const raw=data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("");
@@ -218,10 +220,10 @@
     let r;
     try{
       if(apiKey){
-        const context=memory.turns.slice(-16).map(t=>({role:t.role==="model"?"model":"user",parts:[{text:safe(t.text,600)}]}));
+        const context=memory.turns.slice(-24).map(t=>({role:t.role==="model"?"model":"user",parts:[{text:safe(t.text,600)}]}));
         // The initial robot message is just local context; omit a leading model
         // message so the request starts with a user-provided topic prompt.
-        const initial={role:"user",parts:[{text:casual()?"This is a relaxed chat with a friend. Listen to what the user says and respond naturally, without a lesson or a forced follow-up.":"Our conversation topic is "+topics[selected].en+". Please continue naturally. The learner is practicing at CEFR "+(state.settings.level||"A1-A2")+"."}]};
+        const initial={role:"user",parts:[{text:casual()?"This is a relaxed chat with a friend. Listen to what the user says and respond naturally, without a lesson or a forced follow-up.":"The suggested practice topic is "+topics[selected].en+"; use it only if no conversational topic has been established. Follow the most recent user message and current topic first. The learner is practicing at CEFR "+(state.settings.level||"A1-A2")+"."}]};
         request=new AbortController();const timer=setTimeout(()=>request?.abort(),30000);
         const contents=[];
         for(const item of [initial,...context,{role:"user",parts:[{text:answer}]}]){
@@ -252,9 +254,9 @@
     let r;
     if(casual()){
       const greetings=[
-        ["Hey, I'm right here. What's up?","Mình đây fen! Có gì kể mình nghe nhé."],
-        ["I'm still here if you feel like chatting.","Mình vẫn ở đây nếu fen muốn tán gẫu nha."],
-        ["Did you know my favorite exercise is blinking?","Fen biết môn thể thao yêu thích của mình không? Chớp mắt!"]
+        ["Hey, I'm right here. What's up?","Mình đây bạn! Có gì kể mình nghe nhé."],
+        ["I'm still here if you feel like chatting.","Mình vẫn ở đây nếu bạn muốn tán gẫu nha."],
+        ["Did you know my favorite exercise is blinking?","Bạn biết môn thể thao yêu thích của mình không? Chớp mắt!"]
       ];const pair=greetings[kind==="wake"?0:1+(nudgeIndex++%2)];r=friendReply(pair[0],pair[1],"playful");
     }else if(kind==="wake"){
       const name=memory.profile.name?" "+memory.profile.name:"";
@@ -266,7 +268,7 @@
     }
     showReply(r);return r;
   }
-  window.rioFree={liveKey:()=>apiKey,liveContext:()=>memory.turns.slice(-16).map(t=>({role:t.role,text:safe(t.text,600)})),liveRemember:(user,reply)=>{if(user&&reply){memory.turns.push({role:"user",text:safe(user,600)},{role:"model",text:safe(reply,600)});memory.turns=memory.turns.slice(-40);storeMemory();msg("Bạn",user);msg("Rio",reply);}},topicIndex:()=>selected,setTopic:i=>{if(!Number.isInteger(i)||!topics[i]||working)return false;selected=i;if(!active){enterFree()}else restart(false);return true},setStyle,switchSpokenLanguage,language,isCasual:()=>active&&casual(),promptLocal,getLast:()=>memory.last,isConnected:()=>!!apiKey,active:false,canRespond:()=>active&&!working,renderTopics:renderFreeTopics,submit,abortPending:()=>{if(request)request.abort()},restart:()=>{if(memory.turns.filter(t=>t.role==="user").length&&!confirm("Bắt đầu cuộc trò chuyện mới? Tiến độ học sẽ vẫn được lưu."))return;restart()},hint};
+  window.rioFree={liveKey:()=>apiKey,liveContext:()=>memory.turns.slice(-24).map(t=>({role:t.role,text:safe(t.text,600)})),liveRemember:(user,reply)=>{if(user&&reply){memory.turns.push({role:"user",text:safe(user,600)},{role:"model",text:safe(reply,600)});memory.turns=memory.turns.slice(-40);storeMemory();msg("Bạn",user);msg("Rio",reply);}},topicIndex:()=>selected,setTopic:i=>{if(!Number.isInteger(i)||!topics[i]||working)return false;selected=i;if(!active){enterFree()}else restart(false);return true},setStyle,switchSpokenLanguage,language,isCasual:()=>active&&casual(),promptLocal,getLast:()=>memory.last,isConnected:()=>!!apiKey,active:false,canRespond:()=>active&&!working,renderTopics:renderFreeTopics,submit,abortPending:()=>{if(request)request.abort()},restart:()=>{if(memory.turns.filter(t=>t.role==="user").length&&!confirm("Bắt đầu cuộc trò chuyện mới? Tiến độ học sẽ vẫn được lưu."))return;restart()},hint};
   $("mode-free").onclick=enterFree;$("mode-guided").onclick=enterGuided;
   $("connect-open").onclick=()=>{window.rioHandsfree?.stop("Đã tạm dừng để kết nối AI.");$("api-key").value="";$("api-consent").checked=false;$("connect-test").disabled=true;$("connect-result").className="note";$("connect-result").textContent="Chỉ dùng khóa riêng của bạn. Không chia sẻ khóa qua chat. Google có hạn mức miễn phí và quy định riêng.";$("connect-dialog").showModal()};
   $("mode-connect").onclick=()=>$("connect-open").click();

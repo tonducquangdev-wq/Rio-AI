@@ -31,24 +31,19 @@ body.robot-view .shell{display:none}
 .face-top{position:absolute;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:16px;align-items:center;z-index:2}
 .face-state{display:flex;gap:9px;align-items:center;font-size:.84rem;color:#aabeb0;line-height:1.5;max-width:min(85%,590px);overflow-wrap:anywhere}.face-state i{height:8px;width:8px;border-radius:50%;flex:0 0 8px;background:#526259}.face-state i[data-live=true]{background:var(--face-light);box-shadow:0 0 13px var(--face-glow)}.face-engine{font-size:.72rem;color:#66796b;letter-spacing:.1em;flex-shrink:0}
 .face-touch{color:inherit;width:100%;height:100%;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(15px,3vw,36px);position:relative;outline-offset:-8px}
-.face-stage{width:min(89vw,780px);height:min(47vw,380px);position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(22px,4vw,56px);transform:translateY(-2.5vh);filter:drop-shadow(0 0 34px var(--face-glow));transition:filter .4s}
-.eye-space{width:100%;height:73%;display:flex;align-items:center;justify-content:center;gap:clamp(35px,8.5vw,110px);position:relative}
-.face-eye{width:32%;height:95%;border-radius:36% 40% 32% 34%;background:linear-gradient(160deg,#e4ffd0,var(--face-light) 37%,var(--face-shadow));box-shadow:0 0 24px var(--face-glow),inset 0 0 14px #fff2;position:relative;overflow:hidden;animation:face-blink 7s infinite;transform:rotate(-5deg);transform-origin:center;transition:height .3s,width .3s,transform .3s,border-radius .3s,opacity .3s;will-change:transform}
-.face-eye-right{transform:rotate(5deg);animation-delay:.06s;border-radius:40% 36% 34% 32%}.eye-light{position:absolute;inset:9% 13% auto 13%;height:23%;border-radius:50%;background:linear-gradient(#ffffff2a,#ffffff00)}
-@keyframes face-blink{0%,92%,100%{scale:1 1}94%,96%{scale:1 .065}}
-.face-mouth{height:18%;min-height:14px;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.1vw,14px);transition:transform .25s;opacity:.8}
-.face-mouth i{width:clamp(5px,1vw,10px);height:clamp(4px,.7vw,7px);background:var(--face-light);border-radius:20px;transition:height .2s,transform .2s}.face-mouth i:nth-child(3){height:clamp(7px,1.3vw,14px)}
-.face-tear{display:none;position:absolute;width:clamp(7px,2.2vw,20px);height:clamp(10px,2.9vw,25px);border-radius:65% 65% 48% 48%;background:#77d8fc;top:83%;left:32%;opacity:.8;animation:tear-drop 1.4s linear infinite}.tear-right{left:66%;animation-delay:.6s}@keyframes tear-drop{0%{transform:translateY(0);opacity:.9}90%,100%{transform:translateY(30px);opacity:0}}
-.face-stage[data-mood=listen] .face-eye{height:100%;width:33%;border-radius:38%;transform:rotate(0deg);filter:brightness(1.13)}
-.face-stage[data-mood=think] .face-eye-left{height:50%;transform:rotate(-12deg);animation:none}.face-stage[data-mood=think] .face-eye-right{height:78%;transform:rotate(-4deg);animation:none}.face-stage[data-mood=think] .face-mouth{animation:thinking 1.1s ease-in-out infinite alternate}@keyframes thinking{to{opacity:.25;transform:translateY(-4px)}}
-.face-stage[data-mood=speak] .face-mouth i{animation:mouth-wave .55s ease-in-out infinite alternate}.face-stage[data-mood=speak] .face-mouth i:nth-child(2){animation-delay:.12s}.face-stage[data-mood=speak] .face-mouth i:nth-child(3){animation-delay:.23s}.face-stage[data-mood=speak] .face-mouth i:nth-child(4){animation-delay:.34s}.face-stage[data-mood=speak] .face-mouth i:nth-child(5){animation-delay:.45s}@keyframes mouth-wave{from{height:5px}to{height:clamp(18px,4vw,38px)}}
-.face-stage[data-mood=sleep] .face-eye,.face-stage[data-emotion=sleepy][data-mood=idle] .face-eye{height:7%;border-radius:20px;transform:rotate(0deg);animation:none;opacity:.55}
-.face-stage[data-emotion=happy]:not([data-mood=listen]):not([data-mood=think]) .face-eye,.face-stage[data-emotion=playful]:not([data-mood=listen]):not([data-mood=think]) .face-eye{height:52%;border-radius:70% 70% 15% 15%;transform:rotate(0deg);animation:none}
-.face-stage[data-emotion=playful]:not([data-mood=listen]):not([data-mood=think]) .face-eye-right{height:13%;transform:rotate(8deg)}
-.face-stage[data-emotion=curious]:not([data-mood=listen]):not([data-mood=think]) .face-eye-left{height:64%;transform:rotate(-13deg)}.face-stage[data-emotion=curious]:not([data-mood=listen]):not([data-mood=think]) .face-eye-right{height:99%;transform:rotate(7deg)}
-.face-stage[data-emotion=surprised]:not([data-mood=listen]):not([data-mood=think]) .face-eye{width:26%;height:100%;border-radius:45%;transform:rotate(0deg)}.face-stage[data-emotion=surprised]:not([data-mood=speak]) .face-mouth{transform:scale(.7,2)}
-.face-stage[data-emotion=sad]:not([data-mood=listen]):not([data-mood=think]) .face-eye{height:26%;border-radius:46%;transform:rotate(13deg);animation:none}.face-stage[data-emotion=sad]:not([data-mood=listen]):not([data-mood=think]) .face-eye-right{transform:rotate(-13deg)}.face-stage[data-emotion=sad]:not([data-mood=listen]):not([data-mood=think]) .face-tear{display:block}
-.face-stage[data-emotion=thoughtful]:not([data-mood=listen]):not([data-mood=think]) .face-eye-left{height:70%}.face-stage[data-emotion=thoughtful]:not([data-mood=listen]):not([data-mood=think]) .face-eye-right{height:88%}
+/* Rio 6.1 — a calm, aligned pair of eyes; no mouth or tears. */
+.face-stage{width:min(89vw,780px);height:min(47vw,380px);position:relative;display:flex;align-items:center;justify-content:center;transform:translateY(-3vh);filter:drop-shadow(0 0 18px var(--face-glow));transition:filter .4s}
+.eye-space{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(35px,8vw,100px);position:relative}
+.face-eye{--eye-squash:1;width:31%;aspect-ratio:1 / 1.08;max-height:80%;flex-shrink:0;border-radius:33%;background:linear-gradient(180deg,var(--face-light),var(--face-shadow));box-shadow:0 0 19px var(--face-glow),inset 0 0 14px #fff1;position:relative;overflow:hidden;transform:scaleY(var(--eye-squash));transform-origin:center;transition:transform .3s,border-radius .3s,opacity .3s,filter .3s;will-change:transform}
+.eye-light{position:absolute;inset:7% 13% auto 13%;height:22%;border-radius:50%;background:linear-gradient(#ffffff22,#ffffff00)}
+.face-stage[data-mood=listen] .face-eye{--eye-squash:1.03;filter:brightness(1.07)}
+.face-stage[data-mood=think] .face-eye{--eye-squash:.78;border-radius:38%}
+.face-stage[data-emotion=happy]:not([data-mood=listen]):not([data-mood=think]) .face-eye,.face-stage[data-emotion=playful]:not([data-mood=listen]):not([data-mood=think]) .face-eye{--eye-squash:.62;border-radius:60% 60% 33% 33%}
+.face-stage[data-emotion=curious]:not([data-mood=listen]):not([data-mood=think]) .face-eye{--eye-squash:.95;border-radius:40%}
+.face-stage[data-emotion=surprised]:not([data-mood=listen]):not([data-mood=think]) .face-eye{--eye-squash:1.06;border-radius:45%}
+.face-stage[data-emotion=sad]:not([data-mood=listen]):not([data-mood=think]) .face-eye{--eye-squash:.70;border-radius:43%;opacity:.76}
+.face-stage[data-emotion=thoughtful]:not([data-mood=listen]):not([data-mood=think]) .face-eye{--eye-squash:.84;border-radius:38%}
+.face-stage[data-mood=sleep] .face-eye,.face-stage[data-emotion=sleepy][data-mood=idle] .face-eye{--eye-squash:.13;border-radius:999px;opacity:.52}
 .face-touch:not([aria-pressed=true]) .face-stage{opacity:.85}
 .face-touch-hint{position:absolute;bottom:calc(123px + env(safe-area-inset-bottom));font-size:.94rem;color:#789183;max-width:85%;text-align:center;line-height:1.45}
 .face-touch[aria-pressed=true] .face-touch-hint{font-size:.8rem;color:#6a8272;bottom:calc(105px + env(safe-area-inset-bottom))}
@@ -62,23 +57,23 @@ body:not(.robot-view) .shell main{padding-bottom:88px}
 .eye-palette{display:flex;gap:13px;align-items:center}.eye-swatch{height:43px;width:43px;min-width:43px;border-radius:50%;border:3px solid #1a2c1d;outline:1px solid #536d53}.eye-swatch[aria-pressed=true]{outline:3px solid #d1e8c5;outline-offset:3px}.eye-swatch[data-color=mint]{background:#a9f478}.eye-swatch[data-color=cyan]{background:#65daff}.eye-swatch[data-color=amber]{background:#ffc56d}.eye-swatch[data-color=violet]{background:#c4a4ff}
 .settings-grid #connect-card{grid-column:1/-1}.settings-grid .connect-card .primary-button{max-width:350px}
 @media(max-width:850px){body:not(.robot-view) .shell .sidebar{position:sticky;top:0;bottom:auto;height:auto;padding:8px 8px 7px;z-index:50;border-top:0;border-bottom:1px solid #32473b;background:#17241b}.sidebar nav{grid-template-columns:repeat(4,1fr)}.sidebar .nav{font-size:.77rem}.shell .topbar{min-height:54px}.rio-dock{width:min(92vw,280px)}.face-stage{width:91vw;height:58vw}.face-eye{width:33%}.face-subtitles{bottom:calc(156px + env(safe-area-inset-bottom))}}
-@media(max-width:480px) and (min-height:650px){.face-stage{height:76vw;width:90vw;gap:22px;transform:translateY(-4vh)}.eye-space{height:68%;gap:12vw}.face-eye{height:96%;width:35%;border-radius:35%}.face-mouth i{width:6px}}
-@media(max-height:480px) and (orientation:landscape){.face-stage{height:53vh;width:min(57vw,620px);transform:translateY(-3vh);gap:10px}.eye-space{height:74%;gap:7vw}.face-top{top:8px}.face-touch-hint{bottom:64px}.face-touch[aria-pressed=true] .face-touch-hint{bottom:64px}.face-note{display:none}.face-subtitles{bottom:102px}.rio-dock{bottom:5px;height:45px;padding:3px}.dock-tab{min-height:37px}}
+@media(max-width:480px) and (min-height:650px){.face-stage{height:76vw;width:90vw;transform:translateY(-4vh)}.eye-space{height:100%;gap:12vw}.face-eye{width:35%}}
+@media(max-height:480px) and (orientation:landscape){.face-stage{height:53vh;width:min(57vw,620px);transform:translateY(-3vh)}.eye-space{height:100%;gap:7vw}.face-top{top:8px}.face-touch-hint{bottom:64px}.face-touch[aria-pressed=true] .face-touch-hint{bottom:64px}.face-note{display:none}.face-subtitles{bottom:102px}.rio-dock{bottom:5px;height:45px;padding:3px}.dock-tab{min-height:37px}}
 @media(prefers-reduced-motion:reduce){.face-stage *{animation:none!important;transition:none!important}}
-.face-subtitles{max-height:24dvh;overflow:auto;scrollbar-width:thin;pointer-events:auto}.face-touch-hint{pointer-events:none}.face-stage[data-mood=sleep] .face-mouth{opacity:.3}
+.face-subtitles{max-height:24dvh;overflow:auto;scrollbar-width:thin;pointer-events:auto}.face-touch-hint{pointer-events:none}
 @media(max-height:650px) and (orientation:portrait){.face-stage{transform:translateY(-5vh);width:85vw;height:min(55vw,36vh)}.face-touch-hint{bottom:calc(111px + env(safe-area-inset-bottom))}.face-subtitles{bottom:calc(146px + env(safe-area-inset-bottom));max-height:20dvh}}
 /* 5.0 — original idle motion and local correction notebook. */
 .face-top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .face-stop{border:1px solid #405348;border-radius:999px;padding:8px 12px;background:#13231b;color:#d9e9d9;min-height:40px;font-size:.84rem}.face-stop span{font-size:.75em;margin-right:4px;color:#b3f477}
 .face-stage .eye-space{transform:translate3d(var(--look-x,0px),var(--look-y,0px),0);transition:transform .42s cubic-bezier(.2,.7,.25,1)}
-.face-stage .face-eye{animation:none;scale:1 1;transition:height .3s,width .3s,transform .3s,border-radius .3s,opacity .3s,scale .1s}
+.face-stage .face-eye{animation:none;scale:1 1;transition:transform .3s,border-radius .3s,opacity .3s,filter .3s,scale .1s}
 .face-stage.is-blinking .face-eye{scale:1 .065;transition:scale .08s ease-in}
-.face-stage[data-mood=think] .eye-space{transform:translate3d(8px,-9px,0)}
+.face-stage[data-mood=think] .eye-space{transform:translate3d(0,-5px,0)}
 .face-stage[data-mood=listen] .eye-space{transform:translate3d(0,-3px,0)}
 .face-stage[data-mood=sleep] .eye-space{transform:translate3d(0,5px,0)}
-.face-stage[data-mood=speak] .eye-space{animation:rio-talk-bounce .74s ease-in-out infinite alternate}
-@keyframes rio-talk-bounce{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-4px,0)}}
-.face-stage[data-mood=idle][data-emotion=calm] .face-mouth{opacity:.47}
+.face-stage[data-mood=speak] .eye-space{animation:rio-talk-bounce 1.05s ease-in-out infinite alternate}
+@keyframes rio-talk-bounce{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-2px,0)}}
+
 .memory-panel{margin-bottom:18px}.memory-panel .section-heading{align-items:flex-start;gap:12px;flex-wrap:wrap}.memory-panel .section-heading p{margin:6px 0 0}.memory-entry{padding:15px 0;border-top:1px solid var(--line);display:grid;gap:7px}.memory-entry-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.memory-due{color:var(--green);font-size:.82rem;font-weight:650}.memory-original{color:#c5aaa3;font-size:.95rem;text-decoration:line-through;margin:0}.memory-correct{font-size:1.1rem;font-weight:650;color:var(--green);margin:0}.memory-entry .note{margin:0}.memory-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.voice-command-list{border-top:1px solid var(--line);padding-top:14px;margin-top:10px}.voice-command-list h3{margin:0 0 9px;font-size:1rem}.voice-command-list p{margin:4px 0;color:var(--muted);font-size:.9rem}.voice-command-list b{color:var(--text)}
 @media(max-width:480px){.face-top-actions{gap:7px}.face-top{gap:9px}.face-state{font-size:.78rem;max-width:calc(100% - 104px)}.face-engine{font-size:.64rem}.face-stop{padding:7px 9px;font-size:.77rem;min-height:36px}}
 @media(prefers-reduced-motion:reduce){.face-stage .eye-space,.face-stage .face-eye{animation:none!important;transform:none!important;transition:none!important;scale:1 1!important}}
@@ -127,3 +122,6 @@ body:not(.robot-view) #management-main{display:block;width:100%;max-width:var(--
 #management-main .command-details summary{cursor:pointer;padding-block:7px;color:var(--text);font-size:.88rem}
 #management-main .command-details .setting{padding-block:8px}
 @media(max-width:360px){#face-retry{font-size:.78rem;padding-inline:8px}.face-top-actions:has(#face-retry:not([hidden])) #face-engine{display:none}}
+
+#live-heard{color:#9bb4a0;font-size:.82rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+@media(max-height:480px) and (orientation:landscape){#live-heard{display:none}}
