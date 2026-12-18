@@ -1,6 +1,6 @@
 # Rio AI — Your little AI companion
 
-**Phiên bản 5.3.0** · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
+**Phiên bản 6.0.0** · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -12,7 +12,11 @@ Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không
 | Local development | [http://localhost:5173](http://localhost:5173) (sau khi chạy `npm start`) |
 | Repository mã nguồn | [tonducquangdev-wq/Rio-AI](https://github.com/tonducquangdev-wq/Rio-AI) |
 
-Bản production được giữ riêng tư cho chủ sở hữu tài khoản ChatGPT. Đăng nhập khi được yêu cầu. Chỉ có **một** bản production được triển khai; chưa có bản GitHub Pages/Vercel/Netlify riêng. URL cũ đã được đổi sang Rio theo yêu cầu của chủ dự án.
+Bản production hiện có quyền truy cập công khai. Khóa Gemini do từng người dùng tự cung cấp và chỉ giữ trong phiên. Chỉ có **một** bản production được triển khai; chưa có bản GitHub Pages/Vercel/Netlify riêng. URL cũ đã được đổi sang Rio theo yêu cầu của chủ dự án.
+
+## Gemini Live (6.0)
+
+Trong Quản lý → Trò chuyện, chọn Live và giọng Puck (mặc định), Leda hoặc Zephyr. Kết nối khóa Gemini của dự án Free Tier rồi chạm mặt Rio. Âm thanh micro truyền trực tiếp qua WebSocket tới Google, kể cả lúc Rio nói. Có thể ngắt lời bằng giọng, hoặc chạm Dừng. Không có ghi âm nền khi khóa máy. Live là tính năng thử nghiệm: quota, quyền model, Safari và chất lượng giọng tùy thiết bị; nếu lỗi hãy chọn Tiêu chuẩn. Không bật thanh toán nếu chỉ muốn miễn phí. Đây là ứng dụng tự cung cấp khóa: khóa dài hạn không lưu trên máy chủ hay trong mã nguồn, nhưng có thể thấy qua công cụ mạng của trình duyệt. Không chia sẻ khóa hoặc ảnh chụp màn hình công cụ mạng.
 
 ## Tính năng chính
 
@@ -49,7 +53,7 @@ cd Rio-AI
 npm start
 ```
 
-Mở **http://localhost:5173** bằng Chrome hoặc Edge. Cho phép micro khi chạm khuôn mặt Rio. Nếu trình duyệt thiếu nhận dạng giọng nói, thử Chrome hoặc Safari trên iPhone. Giọng đọc dùng các giọng sẵn có trên hệ điều hành.
+Mở **http://localhost:5173** bằng Chrome hoặc Edge. Cho phép micro khi chạm khuôn mặt Rio. Nếu trình duyệt thiếu nhận dạng giọng nói, thử Chrome hoặc Safari trên iPhone. Chế độ Tiêu chuẩn dùng giọng của hệ điều hành; Gemini Live dùng giọng AI qua mạng.
 
 Dự án sử dụng HTML, CSS và JavaScript thuần. **Không cần `npm install`**, không cần bundler, không cần backend riêng. Máy chủ Node.js chỉ phục vụ thư mục `dist/` tại localhost.
 
@@ -72,9 +76,9 @@ Sau đó mở http://localhost:8080. Bấm **Ctrl+C** để dừng máy chủ.
 4. Dán key, đọc thông tin về xử lý dữ liệu, đánh dấu đồng ý và bấm **Kết nối & kiểm tra**.
 5. Về tab Robot, chạm mặt Rio để trò chuyện.
 
-Mã nguồn hiện sử dụng model `gemini-3.5-flash-lite` trong `dist/free.js`. Khả năng truy cập model, hạn mức và giá do Google quản lý; kiểm tra nếu kết nối thất bại. Không cam kết quota miễn phí không giới hạn.
+Chế độ Tiêu chuẩn sử dụng model `gemini-3.5-flash-lite` trong `dist/free.js`; chế độ Live dùng `gemini-4-live` trong `dist/live.js`. Khả năng truy cập model, hạn mức và giá do Google quản lý; kiểm tra nếu kết nối thất bại. Không cam kết quota miễn phí không giới hạn.
 
-Key chỉ nằm trong bộ nhớ của phiên đang mở, không lưu trong mã nguồn, localStorage hay README. Không chia sẻ key trên GitHub, trong ảnh chụp hoặc chat. Việc kết nối AI gửi phần lời nói đã được nhận dạng và ngữ cảnh hội thoại đến Google. Trình duyệt/hệ điều hành có thể dùng dịch vụ nhận dạng giọng nói riêng.
+Key chỉ nằm trong bộ nhớ của phiên đang mở, không lưu trong mã nguồn, localStorage hay README. Không chia sẻ key trên GitHub, trong ảnh chụp hoặc chat. Chế độ Tiêu chuẩn gửi bản chép lời và ngữ cảnh hội thoại đến Google; Live gửi âm thanh micro trực tiếp trong phiên đã bật. Trình duyệt/hệ điều hành có thể dùng dịch vụ nhận dạng giọng nói riêng.
 
 ## 4. Cài Rio trên iPhone
 
@@ -101,7 +105,7 @@ Nếu không nghe được âm thanh: vào **Quản lý → Cài đặt → Gi�
 | Give me a hint | Xin gợi ý |
 | Review my mistakes / Ôn lỗi | Ôn câu từng sửa |
 
-Chạm mặt Rio khi robot đang nói để ngắt âm thanh và nghe tiếp. Chưa hỗ trợ ngắt lời bằng giọng nói trong lúc robot phát âm thanh; micro tạm đóng để tránh tiếng vọng.
+Bảng lệnh trên áp dụng cho chế độ Tiêu chuẩn. Trong Tiêu chuẩn, chạm mặt Rio để ngắt lời; micro tạm đóng khi phát âm thanh. Trong Live, micro vẫn mở khi Rio nói, hỗ trợ ngắt lời bằng giọng nói và lệnh Dừng lại/Stop Rio; chạm nút Dừng để kết thúc phiên. Các lệnh Tiêu chuẩn khác không được bảo đảm hoạt động trong Live.
 
 ## 6. Cấu trúc dự án
 
@@ -117,6 +121,7 @@ Rio-AI/
 │   ├── style.css          # Responsive, biểu cảm, safe area
 │   ├── app.js             # Bài học, từ vựng, tiến độ và cài đặt
 │   ├── free.js            # Hội thoại mẫu và Gemini
+│   ├── live.js            # Gemini Live, luồng PCM, ngắt lời và phiên micro
 │   ├── handsfree.js       # Nhận dạng giọng nói và quản lý phiên
 │   ├── voice.js           # TTS, WebKit/iOS, xử lý lỗi phát tiếng
 │   ├── memory.js          # Sổ lỗi và lịch ôn
@@ -127,7 +132,8 @@ Rio-AI/
 │   └── *.png              # Icon, hình nền
 └── tests/
     ├── rio53-test.cjs      # Hội thoại, iOS mô phỏng, migration
-    └── rio53-pwa-test.cjs  # Service worker và bộ nhớ đệm
+    ├── rio53-pwa-test.cjs  # Service worker và bộ nhớ đệm
+    └── rio60-live-test.cjs # WebSocket và âm thanh Live mô phỏng
 ```
 
 ## 7. Kiểm thử
@@ -136,11 +142,11 @@ Rio-AI/
 npm test
 ```
 
-Bộ test dùng đối tượng mô phỏng nhận dạng giọng nói, TTS và API; không gọi Gemini thật, không cần API key. Bao gồm chuyển ngôn ngữ, lệnh Hey Rio, ngắt bằng thao tác chạm, lỗi giọng đọc iOS, dữ liệu local và PWA. Kiểm thử mô phỏng không thay thế kiểm tra âm thanh trên iPhone thật.
+Bộ test dùng đối tượng mô phỏng nhận dạng giọng nói, TTS và API; không gọi Gemini thật, không cần API key. Bao gồm chuyển ngôn ngữ, lệnh Hey Rio, ngắt bằng thao tác chạm, lỗi giọng đọc iOS, dữ liệu local và PWA. Bộ test Live kiểm tra khởi tạo phiên, PCM 16 kHz, truyền micro khi đang phát, ngắt lời, bản chép lời, ngữ cảnh và dọn tài nguyên khi ẩn trang. Kiểm thử mô phỏng không thay thế kiểm tra âm thanh trên iPhone thật.
 
 ## 8. Tự triển khai
 
-Rio là static site. Có thể dùng dịch vụ hosting tĩnh hỗ trợ HTTPS, với **publish/output directory = `dist`**, không cần build command hoặc biến môi trường. Nếu chạy trên GitHub Pages, cấu hình xuất bản nội dung thư mục `dist` (qua workflow phù hợp), thay vì toàn bộ repository. Đường dẫn tài nguyên và PWA sử dụng relative URLs. Giữ trang riêng tư nếu muốn dùng nội dung học cá nhân; không nhúng API key vào hosting.
+Rio là static site. Cấu hình gắn riêng với dự án ChatGPT Sites không nằm trong repo công khai. Có thể dùng dịch vụ hosting tĩnh hỗ trợ HTTPS, với **publish/output directory = `dist`**, không cần build command hoặc biến môi trường. Nếu chạy trên GitHub Pages, cấu hình xuất bản nội dung thư mục `dist` (qua workflow phù hợp), thay vì toàn bộ repository. Đường dẫn tài nguyên và PWA sử dụng relative URLs. Giữ trang riêng tư nếu muốn dùng nội dung học cá nhân; không nhúng API key vào hosting.
 
 ## 9. Giới hạn hiện tại
 
@@ -151,6 +157,7 @@ Rio là static site. Có thể dùng dịch vụ hosting tĩnh hỗ trợ HTTPS,
 
 ## Lịch sử phiên bản
 
+- **6.0** — Gemini Live thử nghiệm, âm thanh hai chiều, nhận diện song ngữ, giọng Puck/Leda/Zephyr, ngắt lời, ngữ cảnh hội thoại và kiểm thử Live.
 - **5.3** — Đổi tên thành Rio AI: giao diện, lệnh gọi, AI persona, PWA, tài nguyên và địa chỉ production. Thêm README, máy chủ local và bộ lệnh kiểm thử.
 - **5.2** — Kích hoạt giọng đọc iOS, chọn giọng song ngữ, nghe lại khi lỗi và service worker PWA.
 - **5.1** — Trò chuyện song ngữ tự nhiên hơn, tách tán gẫu khỏi gia sư, sổ lỗi và giao diện quản lý gọn.
