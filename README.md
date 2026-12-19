@@ -8,11 +8,12 @@ Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không
 
 | Môi trường | Địa chỉ |
 | --- | --- |
-| Production (ChatGPT Sites / Cloudflare hosting) | [Mở Rio AI](https://rio-ai.kh-ng-gian-l-9204.chatgpt.site) |
+| Production (Cloudflare Pages) | [Mở Rio AI](https://rio-ai.pages.dev/) |
+| Hosting cũ (ChatGPT Sites, giữ lại) | [Rio AI cũ](https://rio-ai.kh-ng-gian-l-9204.chatgpt.site) |
 | Local development | [http://localhost:5173](http://localhost:5173) (sau khi chạy `npm start`) |
 | Repository mã nguồn | [tonducquangdev-wq/Rio-AI](https://github.com/tonducquangdev-wq/Rio-AI) |
 
-Bản production hiện có quyền truy cập công khai, được triển khai độc lập với GitHub; commit mới chỉ có hiệu lực trên điện thoại sau khi cập nhật hosting. Khóa Gemini do từng người dùng tự cung cấp và chỉ giữ trong phiên. Chỉ có **một** bản production được triển khai; chưa có bản GitHub Pages/Vercel/Netlify riêng. URL cũ đã được đổi sang Rio theo yêu cầu của chủ dự án.
+**Cloudflare Pages là địa chỉ production chính** của Rio AI 6.1.1, truy cập công khai qua HTTPS và không yêu cầu đăng nhập ChatGPT. Dự án frontend được kết nối với repository GitHub, nhánh `main`, để tự động triển khai khi có commit mới. Chờ deployment thành công và tải lại ứng dụng để nhận bản mới. Trang ChatGPT Sites cũ vẫn được giữ nguyên; dữ liệu trên hai địa chỉ được lưu riêng theo origin và không tự chuyển sang nhau. Chưa triển khai backend riêng. Khóa Gemini do từng người dùng tự cung cấp và chỉ giữ trong phiên; không cấu hình khóa trong mã nguồn hoặc biến môi trường hosting.
 
 ## Có gì mới ở 6.1.1
 
@@ -99,13 +100,12 @@ Key chỉ nằm trong bộ nhớ của phiên đang mở, không lưu trong mã 
 
 ## 4. Cài Rio trên iPhone
 
-1. Mở [Rio AI](https://rio-ai.kh-ng-gian-l-9204.chatgpt.site) trong **Safari**.
-2. Đăng nhập nếu trang yêu cầu.
-3. Bấm Chia sẻ → **Thêm vào màn hình chính**.
-4. Bật **Mở dưới dạng ứng dụng web** nếu có, sau đó bấm Thêm.
-5. Mở biểu tượng **Rio**. Chạm vào khuôn mặt để bắt đầu, cấp phép micro nếu trình duyệt hỏi.
+1. Mở [Rio AI trên Cloudflare Pages](https://rio-ai.pages.dev/) trong **Safari**.
+2. Bấm Chia sẻ → **Thêm vào màn hình chính**.
+3. Bật **Mở dưới dạng ứng dụng web** nếu có, sau đó bấm Thêm.
+4. Mở biểu tượng **Rio**. Chạm vào khuôn mặt để bắt đầu, cấp phép micro nếu trình duyệt hỏi.
 
-Nếu đã cài PWA phiên bản cũ, mở URL Rio mới và thêm biểu tượng mới. Dữ liệu lưu theo origin/trình duyệt; URL mới không tự lấy dữ liệu ở URL cũ. Lần đổi tên này, chủ dự án chọn bắt đầu lại dữ liệu trên URL mới.
+Nếu đã cài PWA từ ChatGPT Sites, hãy mở URL Cloudflare Pages và thêm biểu tượng mới. Dữ liệu lưu theo origin/trình duyệt; URL Cloudflare không tự lấy tiến độ, từ vựng, cài đặt hay hội thoại ở URL cũ. Có thể giữ biểu tượng cũ để truy cập dữ liệu cũ; đừng xóa dữ liệu trang nếu còn cần chúng.
 
 Nếu không nghe được âm thanh: kiểm tra âm lượng và Bluetooth, rồi chạm mặt Rio để thử lại. Nếu thiết bị thiếu giọng đọc, kiểm tra trong Cài đặt iPhone → Trợ năng → Nội dung được đọc → Giọng đọc. Khi phát câu trả lời thất bại, Rio hiển thị câu trả lời và nút **Nghe lại** mà không gửi thêm yêu cầu Gemini. Không cần điều chỉnh giọng đọc trong Rio.
 
@@ -163,7 +163,22 @@ Bộ test dùng đối tượng mô phỏng nhận dạng giọng nói, TTS và 
 
 ## 8. Tự triển khai
 
-Rio là static site. Cấu hình gắn riêng với dự án ChatGPT Sites không nằm trong repo công khai. Có thể dùng dịch vụ hosting tĩnh hỗ trợ HTTPS, với **publish/output directory = `dist`**, không cần build command hoặc biến môi trường. Nếu chạy trên GitHub Pages, cấu hình xuất bản nội dung thư mục `dist` (qua workflow phù hợp), thay vì toàn bộ repository. Đường dẫn tài nguyên và PWA sử dụng relative URLs. Giữ trang riêng tư nếu muốn dùng nội dung học cá nhân; không nhúng API key vào hosting.
+Rio là static site, không cần backend hoặc bundler. Cấu hình triển khai chính trên Cloudflare Pages:
+
+| Thiết lập | Giá trị |
+| --- | --- |
+| Repository | `tonducquangdev-wq/Rio-AI` |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | Để trống |
+| Build output directory | `dist` |
+| Root directory | Gốc repository |
+| Environment variables | Không cần |
+| Production URL | https://rio-ai.pages.dev/ |
+
+Trong Cloudflare Dashboard → Workers & Pages, chọn dự án Pages đã kết nối GitHub. Mỗi lần push lên `main`, theo dõi mục Deployments đến khi thành công rồi mở URL production. Có thể dùng gói miễn phí của Pages trong phạm vi hạn mức dịch vụ. Không nhúng Gemini API key vào hosting, mã nguồn hoặc README.
+
+Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản nội dung thư mục `dist` thay vì toàn bộ repository. Đường dẫn tài nguyên và PWA dùng relative URLs. Cấu hình của trang ChatGPT Sites cũ không nằm trong repo công khai.
 
 ## 9. Giới hạn hiện tại
 
