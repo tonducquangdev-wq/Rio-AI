@@ -14,6 +14,10 @@ function dispatch(name,props={}){let result;listeners[name]({...props,waitUntil:
  assert.equal(await (await dispatch('fetch',{request:asset})).text(),'asset');assert(stored.has(asset.url));
  assert.equal(dispatch('fetch',{request:{url:'https://generativelanguage.googleapis.com/v1beta/models/x',method:'POST',mode:'cors'}}),undefined);
  assert.equal(dispatch('fetch',{request:{url:'https://rio.test/private-data',method:'GET',mode:'same-origin'}}),undefined);
+ // SDK lives outside the standalone PWA's Cache Storage allowlist.
+ for(const url of ['https://rio.test/sdk/rio.js','https://rio.test/sdk/rio.js?v=720','https://rio-ai.pages.dev/sdk/rio.js']){
+   assert.equal(dispatch('fetch',{request:{url,method:'GET',mode:'no-cors'}}),undefined);
+ }
  offline=true;
  assert.equal(await (await dispatch('fetch',{request:asset})).text(),'asset');
  const page=await dispatch('fetch',{request:nav});assert.equal(page.status,503);assert.match(await page.text(),/Rio đang offline/);

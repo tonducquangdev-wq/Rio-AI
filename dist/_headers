@@ -1,0 +1,4 @@
+# Stable SDK URLs are mutable: revalidate every reuse, never serve stale.
+# Pages retains ETag/304 support; no Worker invocation or polling needed.
+/sdk/*
+  Cache-Control: public, no-cache, max-age=0, must-revalidate
