@@ -1,0 +1,9 @@
+{
+  "pwa": {
+    "version": "6.1.1",
+    "cacheRevision": 612
+  },
+  "sdk": {
+    "version": "7.2.1"
+  }
+}

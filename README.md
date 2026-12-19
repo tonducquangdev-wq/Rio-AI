@@ -1,6 +1,11 @@
 # Rio AI — Your little AI companion
 
-**Phiên bản 7.2.1 SDK** (ứng dụng PWA độc lập vẫn là 6.1.1) · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
+Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu. Hai sản phẩm có hệ phiên bản độc lập trong cùng repository.
+
+| Sản phẩm | Phiên bản hiện tại | Đường dẫn |
+| --- | --- | --- |
+| Rio AI PWA | 6.1.1 | [Ứng dụng cá nhân](https://rio-ai.pages.dev/) |
+| Rio AI SDK | 7.2.1 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -16,9 +21,36 @@ Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không
 | Local development | [http://localhost:5173](http://localhost:5173) (sau khi chạy `npm start`) |
 | Repository mã nguồn | [tonducquangdev-wq/Rio-AI](https://github.com/tonducquangdev-wq/Rio-AI) |
 
-**Cloudflare Pages là địa chỉ production chính** của Rio AI, truy cập công khai qua HTTPS và không yêu cầu đăng nhập ChatGPT. Dự án frontend được kết nối với repository GitHub, nhánh `main`, để tự động triển khai khi có commit mới. Chờ deployment thành công và tải lại ứng dụng để nhận bản mới. Trang ChatGPT Sites cũ vẫn được giữ nguyên; dữ liệu trên hai địa chỉ được lưu riêng theo origin và không tự chuyển sang nhau. SDK 7.2.1 dùng Pages Functions và Workers AI binding, không cần khóa API phía người dùng. Ứng dụng PWA độc lập vẫn dùng khóa Gemini cá nhân trong phiên. SDK cũng hỗ trợ endpoint riêng của website. Không đưa khóa vào mã nguồn công khai hoặc frontend.
+**Cloudflare Pages là địa chỉ production chính** của Rio AI, truy cập công khai qua HTTPS và không yêu cầu đăng nhập ChatGPT. Dự án frontend được kết nối với repository GitHub, nhánh `main`, để tự động triển khai khi có commit mới. Chờ deployment thành công và tải lại ứng dụng để nhận bản mới. Trang ChatGPT Sites cũ vẫn được giữ nguyên; dữ liệu trên hai địa chỉ được lưu riêng theo origin và không tự chuyển sang nhau. SDK dùng Pages Functions và Workers AI binding, không cần khóa API phía người dùng. Ứng dụng PWA độc lập vẫn dùng khóa Gemini cá nhân trong phiên. SDK cũng hỗ trợ endpoint riêng của website. Không đưa khóa vào mã nguồn công khai hoặc frontend.
 
-## Rio AI SDK 7.2.1 — Chạm mặt để nói chuyện
+## Quản lý hai hệ phiên bản độc lập
+
+Nguồn thông tin phiên bản của dự án là [versions.json](versions.json): `pwa.version`, `pwa.cacheRevision` và `sdk.version`. Package npm ở gốc là workspace private, không đại diện phiên bản của sản phẩm nào. Chạy `npm run versions` để xem cả hai phiên bản.
+
+| Phạm vi | Rio PWA | Rio SDK |
+| --- | --- | --- |
+| Mã nguồn | `dist/` (trừ `sdk/` và cấu hình dùng chung) | `dist/sdk/`, `functions/api/rio-chat.js`, `examples/` |
+| Phiên bản hiển thị | `dist/index.html` (title và version-note) | `dist/sdk/rio.js` (VERSION và banner), `dist/sdk/demo.html` (title và nhãn demo) |
+| Cache | `pwa.cacheRevision` (hiện tại 612), `index.html`, `manifest.json`, `sw.js` | URL ổn định `/sdk/rio.js`, revalidation bằng `dist/_headers` |
+| Kiểm thử riêng | `npm run test:pwa` | `npm run test:sdk` |
+
+### Quy trình phát hành PWA
+
+1. Chỉ chỉnh mã PWA, giữ nguyên SDK và backend SDK nếu không liên quan.
+2. Tăng `pwa.version` trong `versions.json` theo phiên bản mới (ví dụ 6.2.0). Đồng bộ title và version-note ở `dist/index.html`, bảng phiên bản và lịch sử PWA trong README.
+3. Khi phát hành tài nguyên PWA mới, tăng `pwa.cacheRevision` (số nguyên tăng dần, hiện tại 612, không bắt buộc trùng phiên bản SemVer). Đồng bộ tất cả query `?v=` trong HTML, manifest, danh sách tài nguyên và tên cache `rio-static-...` trong service worker. Không đổi key lưu dữ liệu học trừ khi có migration.
+4. Chạy `npm run test:pwa`, sau đó `npm test`. Giữ `sdk.version` nguyên. Commit với tên rõ ràng như `Rio PWA 6.2.0: ...`.
+
+### Quy trình phát hành SDK
+
+1. Chỉ chỉnh SDK và backend liên quan, giữ nguyên PWA, service worker và cache revision PWA.
+2. Tăng `sdk.version` trong `versions.json` (ví dụ 7.3.0), đồng bộ VERSION/banner của `dist/sdk/rio.js`, title/nhãn demo và bảng phiên bản, lịch sử SDK trong README.
+3. Giữ URL nhúng ổn định, hợp đồng API tương thích và cache revalidation. Nếu cần nâng cấp API không tương thích, phát hành đường dẫn major mới. Phiên bản API backend trong GET health độc lập với phiên bản SDK frontend, không cần đổi nếu backend không đổi.
+4. Chạy `npm run test:sdk`, sau đó `npm test`. Giữ `pwa.version` và `pwa.cacheRevision` nguyên. Commit với tên rõ ràng như `Rio SDK 7.3.0: ...`.
+
+Cả hai quy trình push lên `main` (không force push); Cloudflare Pages deploy chung một snapshot. Đây là tách phiên bản và phạm vi phát triển, không phải hai repository/deployment riêng. Kiểm tra cả hai URL production khi thay đổi cấu hình chung và không tăng phiên bản sản phẩm không liên quan. Lần tổ chức lại này không tăng phiên bản và không thay đổi file runtime production.
+
+## Rio AI SDK — Chạm mặt để nói chuyện
 
 Rio nổi trên website, chớp mắt, kéo thả bằng chuột/cảm ứng, tán gẫu song ngữ bằng chữ và âm thanh. SDK độc lập, dùng Shadow DOM để giảm xung đột CSS, không cần iframe ứng dụng đầy đủ, không sửa PWA cũ. Tự di chuyển nhẹ tùy chọn (mặc định tắt). Vị trí lưu theo origin; hội thoại lưu trong bộ nhớ phiên, tối đa 24 tin gần nhất được SDK giữ, server giới hạn thêm theo độ dài.
 
@@ -154,7 +186,7 @@ npm start
 
 Mở **http://localhost:5173** bằng Chrome hoặc Edge. Cho phép micro khi chạm khuôn mặt Rio. Nếu trình duyệt thiếu nhận dạng giọng nói, thử Chrome hoặc Safari trên iPhone. Chế độ Tiêu chuẩn dùng giọng của hệ điều hành; Gemini Live dùng giọng AI qua mạng.
 
-Dự án sử dụng HTML, CSS và JavaScript thuần. **Không cần `npm install`**, không cần bundler. SDK 7.2.1 gọi Pages Function production; máy chủ Node.js chỉ phục vụ thư mục `dist/` tại localhost.
+Dự án sử dụng HTML, CSS và JavaScript thuần. **Không cần `npm install`**, không cần bundler. SDK gọi Pages Function production; máy chủ Node.js chỉ phục vụ thư mục `dist/` tại localhost.
 
 Nếu cổng 5173 đang bận:
 
@@ -210,10 +242,12 @@ Bảng lệnh trên áp dụng cho chế độ Tiêu chuẩn. Trong Tiêu chuẩ
 ```text
 Rio-AI/
 ├── README.md
-├── package.json
+├── package.json           # Workspace tooling, không có version sản phẩm
+├── versions.json          # Phiên bản PWA và SDK độc lập
 ├── scripts/
 │   ├── serve.mjs          # Máy chủ local thuần Node.js
-│   └── test.mjs           # Chạy kiểm thử trên Windows/macOS/Linux
+│   ├── versions.mjs       # Xem phiên bản từng sản phẩm
+│   └── test.mjs           # Kiểm thử riêng hoặc toàn bộ
 ├── dist/                  # Toàn bộ mã nguồn web tĩnh, không cần build
 │   ├── index.html         # Robot và giao diện quản lý
 │   ├── style.css          # Responsive, biểu cảm, safe area
@@ -227,24 +261,37 @@ Rio-AI/
 │   ├── manifest.json      # PWA
 │   ├── pwa.js             # Cài đặt và cập nhật PWA
 │   ├── sw.js              # Lưu tài nguyên tĩnh, không lưu API
-│   └── *.png              # Icon, hình nền
+│   ├── *.png              # Icon, hình nền
+│   ├── sdk/               # SDK độc lập và demo nhúng
+│   ├── _headers           # Chính sách cache SDK
+│   └── _routes.json       # Định tuyến Functions
+├── functions/api/rio-chat.js # Backend dùng chung của SDK
+├── examples/              # Mẫu endpoint riêng SDK
 └── tests/
     ├── rio53-test.cjs      # Hội thoại, iOS mô phỏng, migration
     ├── rio53-pwa-test.cjs  # Service worker và bộ nhớ đệm
-    └── rio60-live-test.cjs # WebSocket và âm thanh Live mô phỏng
+    ├── rio60-live-test.cjs # WebSocket và âm thanh Live mô phỏng
+    ├── rio-sdk-*.cjs      # SDK, voice-first và cache
+    ├── rio-shared-test.mjs # Backend SDK mô phỏng
+    └── rio-version-test.cjs # Kiểm tra phiên bản từng sản phẩm
 ```
 
 ## 7. Kiểm thử
 
 ```powershell
+npm run versions
+npm run test:pwa
+npm run test:sdk
 npm test
 ```
+
+Hai lệnh test riêng chỉ chạy nhóm sản phẩm tương ứng, bao gồm kiểm tra nhất quán phiên bản. Luôn chạy toàn bộ `npm test` trước khi push, nhất là thay đổi cấu hình chung.
 
 Bộ test dùng đối tượng mô phỏng nhận dạng giọng nói, TTS và API; không gọi Gemini thật, không cần API key. Bao gồm chuyển ngôn ngữ, lệnh Hey Rio, ngắt bằng thao tác chạm, lỗi giọng đọc iOS, dữ liệu local và PWA. Bộ test Live kiểm tra khởi tạo phiên, PCM 16 kHz, truyền micro khi đang phát, ngắt lời, bản chép lời, ngữ cảnh và dọn tài nguyên khi ẩn trang. Bản 6.1 bổ sung kiểm thử hỏi lại khi độ tin cậy thấp mà không gọi Gemini, ghép nhiều phần nhận dạng, đối xứng mắt và loại bỏ hàng chấm. Bản 6.1.1 kiểm tra việc bỏ khối Giọng nói, tự chọn giọng song ngữ, tốc độ mặc định, giữ công tắc dịch, tự đọc đúng lúc, loại bỏ tùy chỉnh cũ mà vẫn giữ dữ liệu học, và kích thước icon iPhone/PWA. Kiểm thử mô phỏng không thay thế kiểm tra âm thanh trên iPhone thật.
 
 ## 8. Tự triển khai
 
-Rio dùng frontend tĩnh và Pages Function cho SDK 7.2.1; không cần bundler. Cấu hình triển khai chính trên Cloudflare Pages:
+Rio dùng frontend tĩnh và Pages Function cho SDK; không cần bundler. Cấu hình triển khai chính trên Cloudflare Pages:
 
 | Thiết lập | Giá trị |
 | --- | --- |
@@ -270,10 +317,14 @@ Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản n
 
 ## Lịch sử phiên bản
 
+### Rio SDK
+
 - **7.2.1 SDK** — Chính sách revalidation cho URL SDK ổn định, demo không query phiên bản, tài liệu tích hợp và kiểm thử cache; giữ nguyên chức năng 7.2.0.
 - **7.2.0 SDK** — Chạm mặt để bật/tắt voice-first, tự nghe lại, phụ đề nhỏ, chat văn bản dự phòng, kiểm thử hủy phiên và lỗi TTS/micro. Backend dùng chung 7.1 giữ nguyên.
 - **7.1.0 SDK** — Workers AI backend dùng chung, khách không cần API key; CORS, giới hạn prompt, quota guard và kiểm thử API.
 - **7.0.0 SDK** — Rio nổi, nhúng bằng script, kéo thả, tán gẫu song ngữ mẫu hoặc endpoint AI, tùy chọn voice và mẫu backend độc lập. PWA 6.1.1 vẫn giữ nguyên.
+
+### Rio PWA
 
 - **6.1.1** — Bỏ khối Giọng nói, tự chọn giọng và tốc độ, giữ chức năng dịch/Hey Rio, đồng bộ icon iPhone mới.
 - **6.1** — Mắt đối xứng, bỏ hàng chấm, cách xưng hô mình/bạn, tăng ngữ cảnh và cải thiện hướng dẫn dịch, hỏi lại khi âm thanh nhận dạng chưa rõ, kiểm thử mới.

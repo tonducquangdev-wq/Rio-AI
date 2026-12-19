@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const sdk=require('../dist/sdk/rio.js');
 (async()=>{
-  assert.equal(sdk.VERSION,require('../package.json').version);
+  assert.equal(sdk.VERSION,require('../versions.json').sdk.version);
   assert.equal(sdk.languageOf('Kể mình chuyện cười đi'),'vi-VN');
   assert.equal(sdk.languageOf('What is your name?'),'en-US');
   assert.match(sdk.sample('Kể chuyện cười','vi-VN'),/robot/i);

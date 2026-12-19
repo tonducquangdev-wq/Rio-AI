@@ -19,5 +19,5 @@ assert.doesNotMatch(demo, /rio\.js\?/);
 const readme = read('README.md');
 assert.match(readme, /<script src="https:\/\/rio-ai\.pages\.dev\/sdk\/rio\.js"><\/script>/);
 assert.doesNotMatch(readme, /<script src="https:\/\/rio-ai\.pages\.dev\/sdk\/rio\.js\?/);
-assert.equal(require('../dist/sdk/rio.js').VERSION, require('../package.json').version);
+assert.equal(require('../dist/sdk/rio.js').VERSION, require('../versions.json').sdk.version);
 console.log('PASS: SDK stable URL, Cloudflare cache revalidation, static routing, version consistency and unversioned embed documentation.');
