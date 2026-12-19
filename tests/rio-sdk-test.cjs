@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const sdk=require('../dist/sdk/rio.js');
 (async()=>{
-  assert.equal(sdk.VERSION,'7.0.0');
+  assert.equal(sdk.VERSION,'7.1.0');
   assert.equal(sdk.languageOf('Kể mình chuyện cười đi'),'vi-VN');
   assert.equal(sdk.languageOf('What is your name?'),'en-US');
   assert.match(sdk.sample('Kể chuyện cười','vi-VN'),/robot/i);
@@ -13,6 +13,7 @@ const sdk=require('../dist/sdk/rio.js');
   const origin=new URL('https://example.com/shop');
   assert.equal(sdk.safeEndpoint('/api/rio-chat',origin),'https://example.com/api/rio-chat');
   assert.throws(()=>sdk.safeEndpoint('https://evil.example/api',origin));
+  assert.equal(sdk.safeEndpoint(sdk.SHARED_ENDPOINT,origin),sdk.SHARED_ENDPOINT);
   assert.throws(()=>sdk.safeEndpoint('/api',new URL('http://example.com')));
   assert.equal(sdk.safeEndpoint('/api',new URL('http://localhost:5173')),'http://localhost:5173/api');
   const p=sdk.geminiPayload([{role:'user',text:'My dog is Lulu'},{role:'assistant',text:'Hi Lulu!'},{role:'user',text:'What can she play with?'}],'Store hours 9–5','en-US');

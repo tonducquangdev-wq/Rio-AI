@@ -12,7 +12,7 @@ const port=5187,url='http://127.0.0.1:'+port;
   for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:844,height:390}]){
    const page=await browser.newPage({viewport,hasTouch:viewport.width<900});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(url+'/sdk/demo.html');
+   await page.goto(url+'/sdk/demo.html');await page.evaluate(()=>{Rio.destroy();Rio.init({demo:true});});
    const host=page.locator('[data-rio-sdk]'),face=host.locator('.face'),panel=host.locator('.panel');
    assert.equal(await host.count(),1);assert.equal(await face.count(),1);
    const before=await face.boundingBox();assert(before.x+before.width<=viewport.width);
