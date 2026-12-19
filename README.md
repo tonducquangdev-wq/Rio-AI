@@ -27,7 +27,7 @@ Rio nổi trên website, chớp mắt, kéo thả bằng chuột/cảm ứng, t�
 Đặt đoạn mã sau ở cuối thẻ body:
 
 ```html
-<script src="https://rio-ai.pages.dev/sdk/rio.js?v=710"></script>
+<script src="https://rio-ai.pages.dev/sdk/rio.js?v=711"></script>
 <script>
   Rio.init({ position: "bottom-right", language: "auto", voice: true });
 </script>
@@ -39,7 +39,7 @@ Thử tại [demo SDK](https://rio-ai.pages.dev/sdk/demo.html). Mặc định Ri
 
 - `functions/api/rio-chat.js` tiếp nhận POST JSON, gọi Workers AI binding `AI` (không cần API key), trả `{reply, source}`. GET chỉ báo cấu hình binding. CORS chỉ cho origin HTTPS hoặc localhost, không gửi credentials.
 - `wrangler.toml` khai báo project `rio-ai`, Pages output `dist`, Workers AI binding. `dist/_routes.json` chỉ bật Functions cho API; static không chạy qua Function. Git integration deploy cùng frontend. Nếu binding thiếu, vào Cloudflare Pages → Settings → Bindings → Workers AI, tên AI, rồi redeploy.
-- Model mặc định `@cf/google/gemma-4-26b-a4b-it`. Giới hạn 1000 ký tự câu hỏi, context public 1600 ký tự, lịch sử gần nhất tối đa 4200 ký tự, 220 token output. Không lưu hội thoại trên server.
+- Model mặc định `@cf/google/gemma-4-26b-a4b-it`. Giới hạn 1000 ký tự câu hỏi, context public 1600 ký tự, lịch sử gần nhất tối đa 4200 ký tự, 320 token output, tắt thinking để ưu tiên hội thoại ngắn. Không lưu hội thoại trên server.
 - Có rate limit gần đúng bằng Cache API tại từng Cloudflare location: 5 yêu cầu/phút/IP, 40/ngày/IP, 140/ngày/location. Cache có thể bị evict và không atomic, không phải quota toàn cầu hay bảo vệ bot tuyệt đối. IP được băm theo ngày; chỉ ghi counter, không ghi tin nhắn. Nếu cache lỗi API từ chối thay vì bỏ qua giới hạn.
 - [Workers AI Free](https://developers.cloudflare.com/workers-ai/platform/pricing/) có 10.000 Neurons/ngày dùng chung toàn tài khoản, reset 00:00 UTC; khi hết quota Free, dịch vụ từ chối. Không nâng cấp Workers Paid hay bật billing nếu chỉ muốn miễn phí. Nếu tài khoản đã có gói Paid, kiểm tra giới hạn và billing trước khi mở endpoint cho công chúng. Nếu có lưu lượng lớn nên bổ sung WAF/Turnstile, xác thực và quota toàn cục. Không cam kết miễn phí vô hạn.
 - Không tự thu thập dữ liệu website; chỉ gửi context công khai do chủ web cấu hình. Nội dung do AI tạo có thể sai; không gửi dữ liệu nhạy cảm. Voice vẫn dùng Web Speech API của thiết bị.

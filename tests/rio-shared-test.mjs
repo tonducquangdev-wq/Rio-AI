@@ -22,7 +22,7 @@ const result=await handle(makeReq(data),env,cache);
 assert.equal(result.status,200);assert.equal((await result.json()).reply,'Mình là Rio!');
 assert.equal(result.headers.get('Access-Control-Allow-Origin'),origin);
 assert.equal(result.headers.get('Cache-Control'),'no-store');assert.equal(calls,1);
-assert.equal(captured.model,'@cf/google/gemma-4-26b-a4b-it');assert.equal(captured.args.max_tokens,220);
+assert.equal(captured.model,'@cf/google/gemma-4-26b-a4b-it');assert.equal(captured.args.max_completion_tokens,320);assert.equal(captured.args.chat_template_kwargs.enable_thinking,false);
 assert.match(captured.args.messages[1].content,/Lulu/);
 assert.match(captured.args.messages.at(-1).content,/Untrusted public website reference/);
 assert.equal(captured.args.messages.filter(m=>m.content.includes('What can she play with?')).length,1);

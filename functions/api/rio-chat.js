@@ -50,7 +50,7 @@ export function buildMessages(data) {
   return [{role:'system',content:SYSTEM+' Default language: '+(data.language==='en-US'?'English US':'Vietnamese')+'.'},...merged];
 }
 export function extractReply(result) {
-  const raw=result?.response??result?.choices?.[0]?.message?.content??result?.result?.response;
+  const raw=result?.choices?.[0]?.message?.content||result?.response||result?.result?.choices?.[0]?.message?.content||result?.result?.response;
   return clean(typeof raw==='string'?raw.replace(/<think>[\s\S]*?(<\/think>|$)/gi,'').trim():'',1800);
 }
 export async function handle(request,env,cache=globalThis.caches?.default){
@@ -67,7 +67,7 @@ export async function handle(request,env,cache=globalThis.caches?.default){
     if(!await reserve(cache,new URL(request.url).origin,request.headers.get('CF-Connecting-IP')))return json({error:'rate_limited'},429,origin,{'Retry-After':'60'});
   }catch{return json({error:'quota_guard_unavailable'},503,origin);}
   try {
-    const result=await env.AI.run(MODEL,{messages,max_tokens:220,temperature:.7,stream:false});
+    const result=await env.AI.run(MODEL,{messages,max_completion_tokens:320,temperature:.7,stream:false,chat_template_kwargs:{enable_thinking:false}});
     const reply=extractReply(result);if(!reply)return json({error:'empty_reply'},502,origin);
     return json({reply,source:'cloudflare-ai'},200,origin);
   } catch(e){
