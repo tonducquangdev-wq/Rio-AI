@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rio AI 7.0 SDK — Demo</title>
+<meta name="theme-color" content="#f6f8f4">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8f4;color:#1e3427;font:16px/1.6 system-ui,-apple-system,sans-serif}header{padding:24px max(24px,env(safe-area-inset-left));border-bottom:1px solid #dbe4d8;background:#fff;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}a{color:#315c3d}main{max-width:860px;margin:auto;padding:clamp(24px,6vw,76px) 24px 160px}h1{font-size:clamp(30px,6vw,54px);line-height:1.1;letter-spacing:-.04em;margin:0 0 15px}p{max-width:650px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:30px 0}.card{background:white;border:1px solid #d9e4d5;border-radius:15px;padding:20px}h2{font-size:18px;margin:0 0 7px}.cta{background:#254b32;color:#fff;border:0;padding:12px 18px;font:inherit;border-radius:10px;cursor:pointer}pre{background:#12271a;color:#d8f5ce;border-radius:12px;padding:16px;overflow:auto;font-size:13px}small{color:#596f5c}
+</style>
+</head>
+<body>
+<header><strong>Rio AI · SDK 7.0</strong><a href="../">Ứng dụng Rio</a></header>
+<main>
+<h1>Một người bạn robot, ngay trên website.</h1>
+<p>Chạm vào Rio ở góc màn hình để tán gẫu, hỏi đáp hoặc thử một câu đố. Kéo Rio đến vị trí bạn thích.</p>
+<button class="cta" id="open-rio">Trò chuyện với Rio</button>
+<div class="grid"><article class="card"><h2>Tán gẫu</h2>“Chào Rio, kể mình chuyện cười đi!”</article><article class="card"><h2>Trò chơi chữ</h2>“Đố mình một câu nhé.”</article><article class="card"><h2>Song ngữ</h2>“Tell me a joke!”</article></div>
+<h2>Nhúng vào website</h2>
+<pre>&lt;script src="https://rio-ai.pages.dev/sdk/rio.js"&gt;&lt;/script&gt;
+&lt;script&gt;Rio.init();&lt;/script&gt;</pre>
+<p><small>Demo mặc định dùng phản hồi mẫu, không phải AI mở rộng. Nếu muốn thử Gemini thật, bạn có thể tự cung cấp khóa cá nhân trong Cài đặt trên trang demo này. Website công khai nên kết nối backend để không công khai khóa.</small></p>
+</main>
+<script src="./rio.js"></script>
+<script>const rio = Rio.init({personalKey:true,language:'auto'});document.getElementById('open-rio').addEventListener('click',()=>rio.open());</script>
+</body>
+</html>

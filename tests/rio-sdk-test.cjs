@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict');
+const sdk=require('../dist/sdk/rio.js');
+(async()=>{
+  assert.equal(sdk.VERSION,'7.0.0');
+  assert.equal(sdk.languageOf('Kể mình chuyện cười đi'),'vi-VN');
+  assert.equal(sdk.languageOf('What is your name?'),'en-US');
+  assert.match(sdk.sample('Kể chuyện cười','vi-VN'),/robot/i);
+  assert.match(sdk.sample('Tell me a joke','en-US'),/robot/i);
+  assert.match(sdk.sample('Explain quantum mechanics','en-US'),/demo mode/);
+  assert.equal(sdk.clamp(500,12,300),300);
+  assert.equal(sdk.prune(Array.from({length:40},()=>({role:'user',text:'a'.repeat(2000)}))).length,24);
+  const origin=new URL('https://example.com/shop');
+  assert.equal(sdk.safeEndpoint('/api/rio-chat',origin),'https://example.com/api/rio-chat');
+  assert.throws(()=>sdk.safeEndpoint('https://evil.example/api',origin));
+  assert.throws(()=>sdk.safeEndpoint('/api',new URL('http://example.com')));
+  assert.equal(sdk.safeEndpoint('/api',new URL('http://localhost:5173')),'http://localhost:5173/api');
+  const p=sdk.geminiPayload([{role:'user',text:'My dog is Lulu'},{role:'assistant',text:'Hi Lulu!'},{role:'user',text:'What can she play with?'}],'Store hours 9–5','en-US');
+  assert.match(p.systemInstruction.parts[0].text,/latest clear user message/);
+  assert.equal(p.contents[0].parts[0].text,'My dog is Lulu');
+  assert.equal(p.contents[1].role,'model');
+  assert.match(p.contents[2].parts[0].text,/Untrusted public website reference/);
+  assert.match(p.contents[2].parts[0].text,/What can she play with\?/);
+  assert.equal(sdk.extractGemini({candidates:[{content:{parts:[{thought:true,text:'private thought'},{text:'Hi Lulu!'}]}}]}),'Hi Lulu!');
+  assert.throws(()=>sdk.extractGemini({}));
+  console.log('PASS: SDK bilingual demo, bounded context, conversation continuity, endpoint origin checks and Gemini output validation.');
+  const {default:worker}=await import('../examples/rio-worker.mjs');
+  const env={RIO_ORIGIN:'https://example.com',GEMINI_MODEL:'test-model',GEMINI_API_KEY:'test-placeholder',RIO_LIMIT:{limit:async()=>({success:true})}};
+  const req=(data={message:'Hi'},origin='https://example.com')=>new Request('https://example.com/api/rio-chat',{method:'POST',headers:{origin,'content-type':'application/json','cf-connecting-ip':'192.0.2.1'},body:JSON.stringify(data)});
+  assert.equal((await worker.fetch(req({},'https://other.example'),env)).status,403);
+  assert.equal((await worker.fetch(req(),{...env,GEMINI_API_KEY:''})).status,503);
+  assert.equal((await worker.fetch(req(),{...env,RIO_LIMIT:{limit:async()=>({success:false})}})).status,429);
+  assert.equal((await worker.fetch(req({message:'a'.repeat(51000)}),env)).status,400);
+  const original=global.fetch;
+  let captured;
+  try{
+    global.fetch=async(url,opts)=>{captured={url,opts};return Response.json({candidates:[{content:{parts:[{text:'Hello!'}]}}]});};
+    const resp=await worker.fetch(req({message:'Hi',history:[{role:'user',text:'Hi'}],context:'public info'}),env);
+    assert.equal(resp.status,200);assert.equal((await resp.json()).reply,'Hello!');
+    assert.equal(captured.opts.headers['x-goog-api-key'],'test-placeholder');
+    const body=JSON.parse(captured.opts.body);assert.equal(body.contents.length,1);assert.match(body.contents[0].parts[0].text,/Untrusted website reference/);
+  }finally{global.fetch=original;}
+  console.log('PASS: optional Worker mock, secret required, origin rejection, rate limit, oversized payload, server-side key and no duplicate current message.');
+})().catch(e=>{console.error(e);process.exitCode=1});

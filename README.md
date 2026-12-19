@@ -1,6 +1,6 @@
 # Rio AI — Your little AI companion
 
-**Phiên bản 6.1.1** · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
+**Phiên bản 7.0.0 SDK** (ứng dụng PWA độc lập vẫn là 6.1.1) · Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp tiếng Anh cho người mới bắt đầu.
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -9,11 +9,64 @@ Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không
 | Môi trường | Địa chỉ |
 | --- | --- |
 | Production (Cloudflare Pages) | [Mở Rio AI](https://rio-ai.pages.dev/) |
+| SDK demo | [Thử Rio nổi](https://rio-ai.pages.dev/sdk/demo.html) |
+| SDK script | [rio.js](https://rio-ai.pages.dev/sdk/rio.js) |
 | Hosting cũ (ChatGPT Sites, giữ lại) | [Rio AI cũ](https://rio-ai.kh-ng-gian-l-9204.chatgpt.site) |
 | Local development | [http://localhost:5173](http://localhost:5173) (sau khi chạy `npm start`) |
 | Repository mã nguồn | [tonducquangdev-wq/Rio-AI](https://github.com/tonducquangdev-wq/Rio-AI) |
 
-**Cloudflare Pages là địa chỉ production chính** của Rio AI 6.1.1, truy cập công khai qua HTTPS và không yêu cầu đăng nhập ChatGPT. Dự án frontend được kết nối với repository GitHub, nhánh `main`, để tự động triển khai khi có commit mới. Chờ deployment thành công và tải lại ứng dụng để nhận bản mới. Trang ChatGPT Sites cũ vẫn được giữ nguyên; dữ liệu trên hai địa chỉ được lưu riêng theo origin và không tự chuyển sang nhau. Chưa triển khai backend riêng. Khóa Gemini do từng người dùng tự cung cấp và chỉ giữ trong phiên; không cấu hình khóa trong mã nguồn hoặc biến môi trường hosting.
+**Cloudflare Pages là địa chỉ production chính** của Rio AI, truy cập công khai qua HTTPS và không yêu cầu đăng nhập ChatGPT. Dự án frontend được kết nối với repository GitHub, nhánh `main`, để tự động triển khai khi có commit mới. Chờ deployment thành công và tải lại ứng dụng để nhận bản mới. Trang ChatGPT Sites cũ vẫn được giữ nguyên; dữ liệu trên hai địa chỉ được lưu riêng theo origin và không tự chuyển sang nhau. Chưa triển khai backend riêng. Ứng dụng độc lập vẫn dùng khóa Gemini cá nhân trong phiên; SDK có thể dùng endpoint riêng của website với khóa giữ phía server. Không đưa khóa vào mã nguồn công khai hoặc frontend.
+
+## Rio AI SDK 7.0 — Nhúng robot vào website
+
+Rio nổi trên website, chớp mắt, kéo thả bằng chuột/cảm ứng, tán gẫu song ngữ bằng chữ và âm thanh. SDK độc lập, dùng Shadow DOM để giảm xung đột CSS, không cần iframe ứng dụng đầy đủ, không sửa PWA cũ. Tự di chuyển nhẹ tùy chọn (mặc định tắt). Vị trí lưu theo origin; hội thoại lưu trong bộ nhớ phiên, tối đa 24 tin gần nhất gửi AI.
+
+### Nhúng nhanh (chế độ mẫu miễn phí)
+
+Đặt đoạn mã sau ở cuối thẻ body:
+
+```html
+<script src="https://rio-ai.pages.dev/sdk/rio.js"></script>
+<script>
+  Rio.init({ position: "bottom-right", language: "auto", voice: true });
+</script>
+```
+
+Thử tại [demo SDK](https://rio-ai.pages.dev/sdk/demo.html) hoặc `http://localhost:5173/sdk/demo.html` khi chạy local. Mẫu có lời chào, đùa vui, câu đố và phản hồi cơ bản, **không** trả lời kiến thức tùy ý như AI thật.
+
+### Bật AI thật cho khách truy cập (khuyên dùng)
+
+Chủ website cấu hình một API cùng origin trên backend hoặc serverless. Khách không cần nhập API key. Ví dụ:
+
+```html
+<script src="https://rio-ai.pages.dev/sdk/rio.js"></script>
+<script>
+  Rio.init({
+    endpoint: "/api/rio-chat",
+    language: "auto",
+    context: () => "Thông tin công khai đã kiểm duyệt của website",
+    voice: true,
+    autonomous: false
+  });
+</script>
+```
+
+Endpoint nhận POST JSON `{message, history, language, context}` và trả JSON `{reply: "Câu trả lời"}`. `history` gồm các mục `{role: "user" | "assistant", text: "..."}` (bao gồm câu hỏi mới nhất). Context tùy chọn chỉ lấy từ dữ liệu công khai do chủ website cung cấp, tối đa 3500 ký tự; Rio không tự quét DOM, tài khoản hay biểu mẫu. Backend phải tự kiểm tra xác thực/quyền, hạn mức, kích thước request, và giữ system prompt độc lập với nội dung người dùng. Tuyệt đối không gửi mật khẩu, token, dữ liệu thanh toán hoặc thông tin riêng tư không cần thiết. Thông báo việc gửi tin nhắn tới nhà cung cấp AI cho khách.
+
+Mẫu backend tham khảo ở [examples/rio-worker.mjs](examples/rio-worker.mjs) và [examples/wrangler.example.toml](examples/wrangler.example.toml). Không được deploy tự động cùng Pages. Dùng Wrangler >= 4.36, chọn model Gemini mà dự án có quyền truy cập, đặt route cùng origin với website, thiết lập `RIO_ORIGIN`, `GEMINI_MODEL`, binding rate limit `RIO_LIMIT` và secret `GEMINI_API_KEY` trên Worker. Rate limit ví dụ theo IP và gần đúng theo từng vùng, không thay thế xác thực, chống bot và giới hạn tổng quota/budget. Cần bổ sung các biện pháp đó trước khi mở cho khách công khai. Không bật billing nếu muốn chỉ dùng hạn mức miễn phí. Các website dùng hosting khác có thể viết endpoint tương đương. SDK cũng chấp nhận callback `reply: async ({message, history, language, context, signal}) => string` nếu website đã có lớp backend riêng.
+
+### Thử khóa cá nhân (chỉ trên trang tin cậy)
+
+`Rio.init({personalKey:true})` cho phép người dùng nhập khóa riêng trong Cài đặt; demo đã bật tùy chọn này. Khóa chỉ ở bộ nhớ phiên nhưng script của trang chủ có thể quan sát nó; không dùng khóa chung của chủ website ở trình duyệt. Không có khóa mặc định. Kết nối Gemini từ trình duyệt có thể không được model/quyền/CORS hỗ trợ. Có thể chỉ định `model` nếu cần.
+
+### Tùy chọn và giới hạn
+
+- `position`: bottom-right (mặc định), bottom-left. `draggable`: true/false. `autonomous`: true/false (tự di chuyển nhẹ lúc nghỉ). `language`: auto, vi-VN, en-US. `voice`: true/false.
+- `const rio = Rio.init(opts)`; sau đó gọi `rio.open()`, `rio.close()`, `rio.hide()`, `rio.show()`, `rio.destroy()`. Init lại khi cần thay cấu hình sau destroy. Chỉ một widget mỗi trang; đặt script trong layout chung. Nếu SPA không tháo widget thì giữ trạng thái khi chuyển trang; reload trang sẽ mất hội thoại.
+- Voice dùng Web Speech API, tự đọc phản hồi (có thể tắt) và tự nghe tiếp sau khi nói nếu phiên micro đang bật. Chạm Nói để cấp quyền; đóng Rio, bấm Dừng hoặc ẩn trang sẽ đóng phiên. Nhận dạng tự động dựa vào ngôn ngữ gần nhất; chọn tiếng Việt/English US trước khi nói nếu cần. Chất lượng phụ thuộc trình duyệt/thiết bị, đặc biệt Safari iOS. Chưa có Gemini Live trong SDK; chưa hỗ trợ ngắt bằng giọng khi Rio nói (dùng Dừng).
+- CSP của website phải cho phép tải script từ Cloudflare và stylesheet trong Shadow DOM (có thể truyền `styleNonce`); kiểm tra các chính sách khác của website. Có thể pin bản SDK theo commit hoặc tự host file để kiểm soát cập nhật.
+- SDK không cài service worker, không tự bật micro, không thu thập dữ liệu khi chưa tương tác, không tự đăng nhập/tác động nội dung website. Nếu dùng voice, dịch vụ nhận dạng giọng nói của trình duyệt có thể xử lý âm thanh.
+- SDK frontend không có phụ thuộc npm. Chạy `npm test` cho test logic và Worker. Kiểm thử trình duyệt tùy chọn: cài Playwright (`npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`) rồi chạy `node scripts/test-sdk-browser.cjs`. Các test sử dụng AI mô phỏng; muốn dùng model thật cần backend/khóa hợp lệ. Gói miễn phí tùy hạn mức Cloudflare/Google.
 
 ## Có gì mới ở 6.1.1
 
@@ -188,6 +241,8 @@ Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản n
 - Dữ liệu học, cài đặt và hội thoại lưu trên trình duyệt, chưa đồng bộ giữa các thiết bị. Xóa dữ liệu trang sẽ xóa tiến độ.
 
 ## Lịch sử phiên bản
+
+- **7.0.0 SDK** — Rio nổi, nhúng bằng script, kéo thả, tán gẫu song ngữ mẫu hoặc endpoint AI, tùy chọn voice và mẫu backend độc lập. PWA 6.1.1 vẫn giữ nguyên.
 
 - **6.1.1** — Bỏ khối Giọng nói, tự chọn giọng và tốc độ, giữ chức năng dịch/Hey Rio, đồng bộ icon iPhone mới.
 - **6.1** — Mắt đối xứng, bỏ hàng chấm, cách xưng hô mình/bạn, tăng ngữ cảnh và cải thiện hướng dẫn dịch, hỏi lại khi âm thanh nhận dạng chưa rõ, kiểm thử mới.

@@ -24,4 +24,4 @@ const server=createServer(async(req,res)=>{
     createReadStream(file).on('error',()=>res.destroy()).pipe(res);
   }catch{res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'}).end('Không tìm thấy tài nguyên.')}
 });
-server.listen(port,host,()=>console.log(`Rio AI 5.3 • http://localhost:${port} (Ctrl+C để dừng)`));
+server.listen(port,host,()=>console.log(`Rio AI 7.0 SDK • http://localhost:${port} (Ctrl+C để dừng)`));

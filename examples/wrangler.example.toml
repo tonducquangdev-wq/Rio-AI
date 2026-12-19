@@ -1,0 +1,14 @@
+# Copy to your website's Worker project and adjust origin, model and route.
+name = "rio-chat-example"
+main = "rio-worker.mjs"
+compatibility_date = "2026-12-19"
+# Configure a same-origin route for your own domain in Cloudflare.
+# routes = [{ pattern = "example.com/api/rio-chat", zone_name = "example.com" }]
+[vars]
+RIO_ORIGIN = "https://example.com"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+[[ratelimits]]
+name = "RIO_LIMIT"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+# Configure GEMINI_API_KEY as a secret; never put it here.
