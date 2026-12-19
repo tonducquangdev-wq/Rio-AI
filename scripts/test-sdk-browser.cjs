@@ -12,7 +12,7 @@ const port=5187,url='http://127.0.0.1:'+port;
   for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:844,height:390}]){
    const page=await browser.newPage({viewport,hasTouch:viewport.width<900});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(url+'/sdk/demo.html');await page.evaluate(()=>{Rio.destroy();Rio.init({demo:true});});
+   await page.goto(url+'/sdk/demo.html');await page.evaluate(()=>{Rio.destroy();Rio.init({demo:true,voiceFirst:false});});
    const host=page.locator('[data-rio-sdk]'),face=host.locator('.face'),panel=host.locator('.panel');
    assert.equal(await host.count(),1);assert.equal(await face.count(),1);
    const before=await face.boundingBox();assert(before.x+before.width<=viewport.width);
@@ -28,7 +28,7 @@ const port=5187,url='http://127.0.0.1:'+port;
    await host.locator('.close').click();assert(!(await panel.isVisible()));
    const b=await face.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(45,90,{steps:8});await page.mouse.up();
    const moved=await face.boundingBox();assert(moved.x<b.x-20);assert(!(await panel.isVisible()));
-   await page.reload();const restored=await face.boundingBox();assert(Math.abs(restored.x-moved.x)<2);
+   await page.reload();await page.evaluate(()=>{Rio.destroy();Rio.init({demo:true,voiceFirst:false});});const restored=await face.boundingBox();assert(Math.abs(restored.x-moved.x)<2);
    await face.click();await panel.waitFor({state:'visible'});await page.keyboard.press('Escape');assert(!(await panel.isVisible()));
    assert.deepEqual(errors,[]);await page.close();
   }
