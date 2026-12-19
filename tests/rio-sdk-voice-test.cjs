@@ -44,7 +44,7 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={}}={}){
  const api=root.Rio.init({reply,...opts});
  const fire=(s,type='click',data={})=>get(s).fire(type,data);
  const tick=ms=>{for(const [k,v] of [...timers])if(v.ms===ms){timers.delete(k);v.fn();}};
- const drain=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ const drain=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
  const hold=()=>{let resolve;const promise=new Promise(r=>resolve=r);deferred={promise,resolve};return deferred;};
  return {api,get,fire,root,document,requests,recordings,utterances,tick,drain,hold,synthesis,get cancelled(){return cancelled},get current(){return current}};
 }
@@ -99,4 +99,14 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={}}={}){
  const stop=fixture();stop.fire('.face');stop.recordings[0].result('Chào Rio');stop.recordings[0].end();await stop.drain();const old=stop.current.onend;stop.fire('.face');old();stop.tick(220);assert.equal(stop.recordings.length,1);assert(stop.cancelled>0);
  const iphone=fixture({ios:true});iphone.fire('.face');assert.equal(iphone.recordings.length,0);assert.equal(iphone.utterances.length,1);assert.equal(iphone.get('.panel').hidden,true);iphone.current.onstart();iphone.current.onend();iphone.tick(220);assert.equal(iphone.recordings.length,1);iphone.fire('.face');iphone.fire('.face');assert.equal(iphone.recordings.length,2);
  console.log('PASS: speech output retries once, text fallback on failure, stop during speech cancels re-listen.');
+ // Agent actions run in the same voice-first turn, using actual host results.
+ let started=0,received;
+ const agent=fixture({opts:{agent:{level:3,actions:[{id:'timer.start',kind:'safe',description:'Start timer',parameters:{minutes:{type:'integer',min:1,max:120}},run:async({minutes})=>{started=minutes;return {ok:true,message:'Đã bật '+minutes+' phút.'};}}]},reply:async data=>{received=data;return {reply:'Unverified claim',actions:[{id:'timer.start',args:{minutes:5}}]};}}});
+ agent.fire('.face');agent.recordings[0].result('Bật bộ đếm 5 phút');agent.recordings[0].end();await agent.drain();
+ assert.equal(started,5);assert.equal(received.agent.level,3);assert.equal(agent.utterances.at(-1).text,'Đã bật 5 phút.');
+ agent.current.onstart();agent.current.onend();agent.tick(220);assert.equal(agent.recordings.length,2);
+ const stale=fixture({opts:{agent:{level:2,actions:[{id:'timer.start',kind:'safe',description:'Start timer',run:()=>{throw Error('must never run');}}]}}});
+ stale.fire('.face');const proposed=stale.hold();stale.recordings[0].result('Bật giờ');stale.recordings[0].end();await stale.drain();stale.fire('.face');
+ proposed.resolve({reply:'',actions:[{id:'timer.start',args:{}}]});await stale.drain();assert.equal(stale.utterances.length,0);
+ console.log('PASS: agent voice-first executes host handler and voices actual result; cancelled AI turn discards late action proposal.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

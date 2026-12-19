@@ -5,7 +5,7 @@ Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp ti�
 | Sản phẩm | Phiên bản hiện tại | Đường dẫn |
 | --- | --- | --- |
 | Rio AI PWA | 6.1.1 | [Ứng dụng cá nhân](https://rio-ai.pages.dev/) |
-| Rio AI SDK | 7.2.1 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
+| Rio AI SDK | 7.3.0 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -76,6 +76,69 @@ Thử tại [demo SDK](https://rio-ai.pages.dev/sdk/demo.html). Mặc định Ri
 - Giữ `Rio.init(options)` và các phương thức công khai tương thích khi phát hành bản mới trên URL này. Nếu buộc phải đổi API không tương thích, tạo đường dẫn major mới và hướng dẫn nâng cấp riêng. Nếu web chủ cố định nội dung bằng SRI hash, tự host hoặc pin theo commit, phải cập nhật thủ công (không tắt các biện pháp bảo mật của web một cách tự động).
 - Kiểm tra live bằng `curl -I https://rio-ai.pages.dev/sdk/rio.js` (xem Cache-Control và ETag), và phiên bản thực tế bằng `Rio.version` trong DevTools của web nhúng. Để thử conditional GET, gửi ETag hiện tại qua `If-None-Match`; phản hồi 304 là bình thường khi file chưa đổi.
 
+### Rio AI Agent (SDK 7.3)
+
+Agent là khả năng **opt-in của website**, không tự quét DOM, không thực thi JavaScript do AI tạo, không tự click nút, điều hướng URL tùy ý hoặc truy cập dữ liệu riêng tư. Khai báo danh sách chức năng công khai do web chủ sở hữu. Website đã nhúng 7.2.1 nhận SDK 7.3 tự động và vẫn trò chuyện như cũ; cần bổ sung adapter một lần để Rio thao tác chức năng thực tế.
+
+| Level | Quyền |
+| --- | --- |
+| 1 | Chỉ gọi một action đọc trạng thái (kind read) mỗi lượt; context công khai do host cung cấp |
+| 2 | Một action đọc/điều khiển mỗi lượt |
+| 3 | Tối đa 3 action tuần tự trong một lượt, kiểm tra cả kế hoạch, dừng khi lỗi hoặc bị hủy |
+
+Ví dụ tích hợp bộ đếm hiện có của website (thay `timer` bằng API/state thật của web):
+
+```html
+<script src="https://rio-ai.pages.dev/sdk/rio.js"></script>
+<script>
+  Rio.init({
+    voice: true, voiceFirst: true, language: "auto",
+    agent: {
+      level: 3,
+      actions: [
+        {
+          id: "timer.status",
+          kind: "read",
+          description: "Read remaining countdown seconds / xem thời gian còn lại",
+          run: (_, { language }) => ({
+            ok: true,
+            message: language === "en-US"
+              ? timer.remainingSeconds() + " seconds left."
+              : "Còn " + timer.remainingSeconds() + " giây."
+          })
+        },
+        {
+          id: "timer.start",
+          kind: "safe",
+          description: "Start countdown for N minutes / bật bộ đếm giờ",
+          parameters: { minutes: { type: "integer", min: 1, max: 120 } },
+          run: async ({ minutes }, { signal, language }) => {
+            // Use the host's real API; return success only after it succeeds.
+            if (signal.aborted) return { ok: false, message: "Đã hủy." };
+            await timer.start(minutes);
+            return {
+              ok: true,
+              message: language === "en-US"
+                ? "Timer started for " + minutes + " minutes."
+                : "Mình đã bật bộ đếm " + minutes + " phút."
+            };
+          }
+        }
+      ]
+    }
+  });
+</script>
+```
+
+[Demo hoạt động](https://rio-ai.pages.dev/sdk/demo.html) và [adapter mẫu](dist/sdk/demo-agent.js) có bộ đếm thực, đọc trạng thái, bắt đầu/dừng và cuộn đến khu vực bộ đếm. Thử yêu cầu “Dừng bộ đếm rồi bật lại 1 phút”. Voice và text dùng chung cơ chế.
+
+- Mỗi action có ID duy nhất, description công khai song ngữ tùy chọn, label hiển thị, kind và hàm `run(args, {signal, language})` do web chủ viết. Tối đa 12 action, 6 tham số/action, ID chữ thường có dấu chấm/gạch, kiểu integer/number (min/max bắt buộc), boolean, string (maxLength 1–160, enum tùy chọn); mọi tham số khai báo đều bắt buộc. Không truyền hàm, code, selector hoặc kết quả trực tiếp đến AI ngoài descriptor.
+- `kind: "read"` chỉ đọc dữ liệu không nhạy cảm; `"safe"` chỉ dành cho thao tác cục bộ, ít rủi ro, dễ đảo ngược như timer/scroll/theme. Mặc định là `"confirm"`: hộp xác nhận trình duyệt hiển thị label và tham số trước khi chạy, từ chối hoặc không khả dụng thì hủy cả kế hoạch. Không đăng ký thao tác nguy hiểm/nhạy cảm như thanh toán, mật khẩu, gửi dữ liệu cá nhân, thay quyền hoặc xóa vĩnh viễn nếu chưa có luồng xác thực và xác nhận riêng của host. Host phải tự kiểm tra quyền, dữ liệu và chống trùng lặp; xác nhận SDK không thay thế kiểm soát backend. Chỉ dùng ID/args từ allowlist, không đưa chúng vào eval/innerHTML hoặc dùng cho URL tùy ý.
+- Handler trả `{ok: true, message: "..."}` sau khi thực sự thành công, hoặc `{ok: false, message: "..."}` khi lỗi. SDK bỏ lời tuyên bố thành công của model nếu có action, đọc kết quả thực của handler, dừng bước tiếp theo khi lỗi. AbortSignal ngăn bước tiếp theo và lời đáp cũ; handler phải tôn trọng signal, không thể tự hoàn tác thao tác đã xảy ra. Giới hạn toàn lượt 25 giây. Không lưu hoặc gửi kết quả handler riêng biệt lên server; câu trả lời hiện trong lịch sử hội thoại và có thể đi kèm lượt AI sau.
+- Backend dùng chung hỗ trợ protocol 1: POST thêm `agent: {level, actions: [{id, kind, description, parameters}]}`, trả `{reply, actions: [{id, args}]}`; chat thường nhận actions rỗng, JSON lỗi bị từ chối. Backend kiểm tra schema; SDK kiểm tra lại đầy đủ trước khi gọi handler. Nếu custom endpoint/reply callback muốn hỗ trợ agent, implement hợp đồng này; string hoặc {reply} cũ vẫn hoạt động. Agent không hoạt động ở chế độ mẫu/khóa Gemini cá nhân trực tiếp.
+- Cấp 3 là kế hoạch tuần tự tối đa ba bước, không có vòng lặp hay lập kế hoạch lại dựa trên kết quả bước trước. AI có thể hiểu sai mệnh lệnh; chỉ đăng ký hành động an toàn, kiểm tra quyền ở host và hỏi lại nếu chưa rõ. Website cung cấp chức năng nào thì Rio mới thao tác được chức năng đó; không mở rộng quyền tự động theo bản cập nhật SDK.
+- Không thêm lượt gọi AI thứ hai để xác nhận kết quả; vẫn dùng Workers AI và quota chung hiện tại. Agent response giới hạn 550 token (chat cũ 320). Không cam kết miễn phí vô hạn.
+
 ### Hội thoại Voice First (mặc định)
 
 - Chạm mặt Rio một lần để bắt đầu nghe giọng nói, không mở khung chat và không cần nhấn micro riêng. Lần đầu trình duyệt có thể hỏi quyền micro; phải cấp quyền mới nói chuyện được. Trên iPhone/iPad, Rio phát lời chào rất ngắn từ thao tác chạm để kích hoạt âm thanh, sau đó mở micro.
@@ -125,7 +188,7 @@ Mẫu backend tham khảo ở [examples/rio-worker.mjs](examples/rio-worker.mjs)
 - `const rio = Rio.init(opts)`; sau đó gọi `rio.open()`, `rio.close()`, `rio.hide()`, `rio.show()`, `rio.destroy()`, `rio.startVoice()`, `rio.stopVoice()`. Init lại khi cần thay cấu hình sau destroy. Chỉ một widget mỗi trang; đặt script trong layout chung. Nếu SPA không tháo widget thì giữ trạng thái khi chuyển trang; reload trang sẽ mất hội thoại.
 - Voice dùng Web Speech API, tự đọc phản hồi (có thể tắt) và tự nghe tiếp sau khi nói nếu phiên micro đang bật. Chạm mặt Rio để cấp quyền và nói; chạm lại, đóng Rio, bấm Dừng hoặc ẩn trang sẽ đóng phiên. Nhận dạng tự động dựa vào ngôn ngữ gần nhất; chọn tiếng Việt/English US trước khi nói nếu cần. Chất lượng phụ thuộc trình duyệt/thiết bị, đặc biệt Safari iOS. Chưa có Gemini Live trong SDK; chưa hỗ trợ ngắt bằng giọng khi Rio nói (dùng Dừng).
 - CSP của website phải cho phép tải script và connect-src tới https://rio-ai.pages.dev, và stylesheet trong Shadow DOM (có thể truyền `styleNonce`); kiểm tra các chính sách khác của website. Có thể pin bản SDK theo commit hoặc tự host file để kiểm soát cập nhật, nhưng sẽ không tự nhận bản mới.
-- SDK không cài service worker, không tự bật micro, không thu thập dữ liệu khi chưa tương tác, không tự đăng nhập/tác động nội dung website. Nếu dùng voice, dịch vụ nhận dạng giọng nói của trình duyệt có thể xử lý âm thanh.
+- SDK không cài service worker, không tự bật micro, không thu thập dữ liệu khi chưa tương tác, không tự đăng nhập/tác động nội dung website ngoài các action được website chủ động cấp phép. Nếu dùng voice, dịch vụ nhận dạng giọng nói của trình duyệt có thể xử lý âm thanh.
 - SDK frontend không có phụ thuộc npm. Chạy `npm test` cho test logic, Worker và vòng lặp voice mô phỏng. Kiểm thử trình duyệt tùy chọn: cài Playwright (`npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`) rồi chạy `node scripts/test-sdk-browser.cjs`. Các test sử dụng AI mô phỏng; backend production dùng AI binding Cloudflare. Gói miễn phí tùy hạn mức Cloudflare/Google.
 
 ## Có gì mới ở 6.1.1
@@ -262,7 +325,7 @@ Rio-AI/
 │   ├── pwa.js             # Cài đặt và cập nhật PWA
 │   ├── sw.js              # Lưu tài nguyên tĩnh, không lưu API
 │   ├── *.png              # Icon, hình nền
-│   ├── sdk/               # SDK độc lập và demo nhúng
+│   ├── sdk/               # SDK độc lập, demo nhúng, adapter timer
 │   ├── _headers           # Chính sách cache SDK
 │   └── _routes.json       # Định tuyến Functions
 ├── functions/api/rio-chat.js # Backend dùng chung của SDK
@@ -272,6 +335,7 @@ Rio-AI/
     ├── rio53-pwa-test.cjs  # Service worker và bộ nhớ đệm
     ├── rio60-live-test.cjs # WebSocket và âm thanh Live mô phỏng
     ├── rio-sdk-*.cjs      # SDK, voice-first và cache
+    ├── rio-agent-*         # Agent client và backend
     ├── rio-shared-test.mjs # Backend SDK mô phỏng
     └── rio-version-test.cjs # Kiểm tra phiên bản từng sản phẩm
 ```
@@ -319,6 +383,7 @@ Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản n
 
 ### Rio SDK
 
+- **7.3.0 SDK** — Agent ba cấp độ, capability allowlist, schema tham số, xác nhận, kế hoạch tối đa ba bước, phản hồi kết quả thật, demo timer và test. PWA không đổi.
 - **7.2.1 SDK** — Chính sách revalidation cho URL SDK ổn định, demo không query phiên bản, tài liệu tích hợp và kiểm thử cache; giữ nguyên chức năng 7.2.0.
 - **7.2.0 SDK** — Chạm mặt để bật/tắt voice-first, tự nghe lại, phụ đề nhỏ, chat văn bản dự phòng, kiểm thử hủy phiên và lỗi TTS/micro. Backend dùng chung 7.1 giữ nguyên.
 - **7.1.0 SDK** — Workers AI backend dùng chung, khách không cần API key; CORS, giới hạn prompt, quota guard và kiểm thử API.

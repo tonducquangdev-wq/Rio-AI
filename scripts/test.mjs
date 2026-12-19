@@ -14,7 +14,10 @@ const suites={
     ['tests/rio-sdk-test.cjs',{}],
     ['tests/rio-shared-test.mjs',{}],
     ['tests/rio-sdk-voice-test.cjs',{}],
-    ['tests/rio-sdk-cache-test.cjs',{}]
+    ['tests/rio-sdk-cache-test.cjs',{}],
+    ['tests/rio-agent-test.cjs',{}],
+    ['tests/rio-agent-server-test.mjs',{}],
+    ['tests/rio-agent-demo-test.cjs',{}]
   ]
 };
 const group=process.argv[2]||'all';

@@ -2,25 +2,33 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rio AI 7.2.1 SDK — Demo</title>
+<title>Rio AI 7.3.0 SDK — Demo</title>
 <meta name="theme-color" content="#f6f8f4">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f8f4;color:#1e3427;font:16px/1.6 system-ui,-apple-system,sans-serif}header{padding:24px max(24px,env(safe-area-inset-left));border-bottom:1px solid #dbe4d8;background:#fff;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}a{color:#315c3d}main{max-width:860px;margin:auto;padding:clamp(24px,6vw,76px) 24px 160px}h1{font-size:clamp(30px,6vw,54px);line-height:1.1;letter-spacing:-.04em;margin:0 0 15px}p{max-width:650px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:30px 0}.card{background:white;border:1px solid #d9e4d5;border-radius:15px;padding:20px}h2{font-size:18px;margin:0 0 7px}.cta{background:#254b32;color:#fff;border:0;padding:12px 18px;font:inherit;border-radius:10px;cursor:pointer}pre{background:#12271a;color:#d8f5ce;border-radius:12px;padding:16px;overflow:auto;font-size:13px}small{color:#596f5c}
 </style>
 </head>
 <body>
-<header><strong>Rio AI · SDK 7.2</strong><a href="../">Ứng dụng Rio</a></header>
+<header><strong>Rio AI · SDK 7.3.0</strong><a href="../">Ứng dụng Rio</a></header>
 <main>
 <h1>Một người bạn robot, ngay trên website.</h1>
 <p>Chạm mặt Rio để nói chuyện ngay. Chạm lần nữa để dừng. Kéo Rio đến vị trí bạn thích; nút bàn phím mở chat văn bản và cài đặt.</p>
 <button class="cta" id="open-rio">Nói chuyện với Rio</button> <button class="cta" id="open-text">Chat văn bản</button>
 <div class="grid"><article class="card"><h2>Tán gẫu</h2>“Chào Rio, kể mình chuyện cười đi!”</article><article class="card"><h2>Trò chơi chữ</h2>“Đố mình một câu nhé.”</article><article class="card"><h2>Song ngữ</h2>“Tell me a joke!”</article></div>
+<section class="card" id="agent-demo">
+<h2>Thử Rio AI Agent</h2>
+<p>Nói “Bật bộ đếm 2 phút”, “Còn bao nhiêu thời gian?” hoặc “Dừng bộ đếm rồi bật lại 1 phút”. Rio sử dụng chính các chức năng dưới đây.</p>
+<p><output id="timer-display" style="font-size:32px;font-weight:700;font-variant-numeric:tabular-nums">00:00</output> <span id="timer-state" role="status">Đang dừng</span></p>
+<label>Phút <input id="timer-minutes" type="number" min="1" max="120" value="2" style="width:70px"></label>
+<button class="cta" id="timer-start">Bắt đầu</button> <button class="cta" id="timer-stop">Dừng</button>
+<p><small>Rio chỉ điều khiển chức năng demo được đăng ký. Không tự bấm các nút khác.</small></p>
+</section>
 <h2>Nhúng vào website</h2>
 <pre>&lt;script src="https://rio-ai.pages.dev/sdk/rio.js"&gt;&lt;/script&gt;
 &lt;script&gt;Rio.init({ voice: true, voiceFirst: true });&lt;/script&gt;</pre>
 <p><small>Rio dùng Cloudflare AI với hạn mức miễn phí chung. Không cần đăng nhập hay API key. Nếu hết hạn mức, hãy thử lại sau.</small></p>
 </main>
 <script src="./rio.js"></script>
-<script>const rio = Rio.init({language:'auto'});document.getElementById('open-rio').addEventListener('click',()=>rio.startVoice());document.getElementById('open-text').addEventListener('click',()=>rio.open());</script>
+<script src="./demo-agent.js"></script>
 </body>
 </html>
