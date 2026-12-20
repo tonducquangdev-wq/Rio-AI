@@ -5,7 +5,7 @@ Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp ti�
 | Sản phẩm | Phiên bản hiện tại | Đường dẫn |
 | --- | --- | --- |
 | Rio AI PWA | 6.1.1 | [Ứng dụng cá nhân](https://rio-ai.pages.dev/) |
-| Rio AI SDK | 7.3.0 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
+| Rio AI SDK | 7.3.1 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -75,6 +75,10 @@ Thử tại [demo SDK](https://rio-ai.pages.dev/sdk/demo.html). Mặc định Ri
 - Nếu web chủ có PWA/service worker (ví dụ Workbox), loại URL SDK khỏi precache/cache-first/runtime cache, cho request đi thẳng qua HTTP cache/network; xóa riêng entry SDK cũ nếu đã lưu. SDK không cài service worker; PWA độc lập của Rio cũng không lưu SDK vào Cache Storage. Không dùng cache rule TTL dài, stale-while-revalidate hoặc immutable cho URL ổn định.
 - Giữ `Rio.init(options)` và các phương thức công khai tương thích khi phát hành bản mới trên URL này. Nếu buộc phải đổi API không tương thích, tạo đường dẫn major mới và hướng dẫn nâng cấp riêng. Nếu web chủ cố định nội dung bằng SRI hash, tự host hoặc pin theo commit, phải cập nhật thủ công (không tắt các biện pháp bảo mật của web một cách tự động).
 - Kiểm tra live bằng `curl -I https://rio-ai.pages.dev/sdk/rio.js` (xem Cache-Control và ETag), và phiên bản thực tế bằng `Rio.version` trong DevTools của web nhúng. Để thử conditional GET, gửi ETag hiện tại qua `If-None-Match`; phản hồi 304 là bình thường khi file chưa đổi.
+
+### Nhận giọng và đổi ngôn ngữ (SDK 7.3.1)
+
+Mở chat và chọn **Tiếng Việt** hoặc **English US** trước khi đổi ngôn ngữ. Ở chế độ tự động, Rio thử ngôn ngữ còn lại một lần khi trình duyệt báo không nghe rõ; bạn cần nói lại câu đó. SDK không nhận hai ngôn ngữ đồng thời trong một câu. Website có thể bật nút đổi nhanh cạnh mặt Rio với `Rio.init({ quickLanguageSwitch: true })`; mặc định bố cục nhúng không thêm nút nổi mới. Giọng phát có sẵn tùy máy; **Nghe lại** không bật lại tính năng đọc tự động. Bản PWA độc lập không thay đổi.
 
 ### Rio AI Agent (SDK 7.3)
 
@@ -383,6 +387,7 @@ Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản n
 
 ### Rio SDK
 
+- **7.3.1 SDK** — Mở mic ngay khi chạm, chọn giọng theo thiết bị, nghe lại không tự bật đọc trả lời, đổi VI/EN trong phần chat và thử lại một lần khi nhận giọng không rõ. PWA không đổi.
 - **7.3.0 SDK** — Agent ba cấp độ, capability allowlist, schema tham số, xác nhận, kế hoạch tối đa ba bước, phản hồi kết quả thật, demo timer và test. PWA không đổi.
 - **7.2.1 SDK** — Chính sách revalidation cho URL SDK ổn định, demo không query phiên bản, tài liệu tích hợp và kiểm thử cache; giữ nguyên chức năng 7.2.0.
 - **7.2.0 SDK** — Chạm mặt để bật/tắt voice-first, tự nghe lại, phụ đề nhỏ, chat văn bản dự phòng, kiểm thử hủy phiên và lỗi TTS/micro. Backend dùng chung 7.1 giữ nguyên.
