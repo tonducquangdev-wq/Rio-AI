@@ -84,6 +84,24 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices
  assert.equal(natural.current.voice.voiceURI,'premium-us');
  natural.api.destroy();
  console.log('PASS: opt-in natural voice, independent locale settings and microphone-free preview.');
+ let resolveLocal,localCalls=[],unlocks=0;
+ const neural=fixture({whisperAvailable:true,opts:{whisperBeta:true,naturalSpeech:true,echoSpeechLanguage:true,localSpeech:{
+   supports:l=>l==='vi-VN',unlock:()=>unlocks++,
+   play:args=>{localCalls.push(args);return new Promise(r=>{resolveLocal=r;});}
+ }}});
+ neural.fire('.face');assert(unlocks>0);
+ neural.recordings[0].detectedLanguage='vi-VN';neural.recordings[0].result('Chào Rio');neural.recordings[0].end();await neural.drain();
+ assert.equal(localCalls.length,1);assert.equal(neural.utterances.length,0,'VI uses local voice not browser');
+ neural.tick(220);assert.equal(neural.recordings.length,1,'mic stays closed during local playback');
+ resolveLocal();await neural.drain();neural.tick(220);assert.equal(neural.recordings.length,2);
+ neural.recordings[1].detectedLanguage='en-US';neural.recordings[1].result('Hello');neural.recordings[1].end();await neural.drain();
+ assert.equal(neural.utterances.length,1,'EN still uses system voice');
+ neural.current.onstart();neural.current.onend();neural.tick(220);
+ neural.recordings[2].detectedLanguage='vi-VN';neural.recordings[2].result('Chào Rio');neural.recordings[2].end();await neural.drain();
+ const pending=localCalls.at(-1);neural.fire('.face');assert.equal(pending.signal.aborted,true);resolveLocal();await neural.drain();neural.tick(220);
+ assert.equal(neural.recordings.length,3,'cancelled local reply cannot restart mic');
+ neural.api.destroy();
+ console.log('PASS: local Vietnamese synthesis, English native, mic waits for completion, cancellation invalidates stale output.');
  const standard=fixture({opts:{quickLanguageSwitch:false}});
  assert.equal(standard.get('.voice-switch').hidden,true,'existing embeds do not gain an extra floating button');
  standard.fire('.chat-toggle');standard.get('.lang').value='en-US';standard.fire('.lang','change');

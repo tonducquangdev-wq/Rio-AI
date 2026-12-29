@@ -1,7 +1,30 @@
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
-  let available=false,instance;
+  let available=false,instance,loading=false,generation=0;
+  const female=new RioKokoroVoice(status=>{$('kokoro-status').textContent=status;});
+  $('kokoro-enable').addEventListener('click',async()=>{
+    if(loading||female.ready)return;
+    instance?.stopVoice();const ticket=++generation;loading=true;
+    $('kokoro-enable').disabled=true;$('kokoro-disable').hidden=false;
+    $('test-vi').disabled=true;$('voice-vi').disabled=true;
+    try{
+      await female.prepare();
+      if(ticket!==generation)return;
+      $('kokoro-status').textContent='Đã bật giọng nữ AI. Bấm Nghe thử tiếng Việt.';
+    }catch(e){
+      if(ticket!==generation)return;
+      female.dispose();$('kokoro-status').textContent='Chưa tải được giọng AI. Thử lại khi có Wi-Fi. '+(e?.message||'');
+      $('kokoro-enable').disabled=false;$('voice-vi').disabled=false;$('kokoro-disable').hidden=true;
+    }finally{if(ticket===generation){loading=false;$('test-vi').disabled=false;}}
+  });
+  function disableFemale(){
+    ++generation;loading=false;instance?.stopVoice();female.dispose();
+    $('kokoro-enable').disabled=false;$('kokoro-disable').hidden=true;$('voice-vi').disabled=false;$('test-vi').disabled=false;
+    $('kokoro-status').textContent='Đã quay về giọng máy.';
+  }
+  $('kokoro-disable').addEventListener('click',disableFemale);
+  window.addEventListener('pagehide',disableFemale);
   const key='rio-whisper-voice-preview-v2';
   let prefs={vi:'',en:'',rate:1};
   try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&typeof saved==='object')prefs={vi:typeof saved.vi==='string'?saved.vi:'',en:typeof saved.en==='string'?saved.en:'',rate:[.9,1,1.08].includes(saved.rate)?saved.rate:1};}catch{}
@@ -36,7 +59,7 @@
       $('transcript').textContent=text;
       $('engine').textContent=(engine==='whisper'?'Whisper':'Trình duyệt')+' · '+language;
     };
-    instance=Rio.init({language:'auto',voice:true,voiceFirst:true,whisperBeta:useWhisper,onTranscript,naturalSpeech:true,voiceProfile,echoSpeechLanguage:true,
+    instance=Rio.init({language:'auto',voice:true,voiceFirst:true,whisperBeta:useWhisper,onTranscript,naturalSpeech:true,voiceProfile,echoSpeechLanguage:true,localSpeech:female,
       reply:({message,language})=>language==='en-US'?'I heard: '+message:'Mình nghe được: '+message});
     $('mode').textContent=useWhisper?'Whisper beta đang được chọn · chạm mặt Rio để nói':'Nhận diện trình duyệt · chạm mặt Rio để nói';
   }

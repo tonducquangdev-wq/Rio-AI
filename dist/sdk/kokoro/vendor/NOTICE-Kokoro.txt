@@ -1,0 +1,12 @@
+Kokoro-Vietnamese-Lite training code
+Copyright 2026 loanhviet
+
+Distills contextboxai/Kokoro-Vietnamese (rev 9f210d622209fcc216fe2ac6159fed2ff381cb8a, Apache-2.0), itself based on
+hexgrad/Kokoro-82M (Apache-2.0). The training recipe and the student architecture are Paradee
+(github.com/sahilmahendrakar/paradee, Apache-2.0): pipeline/setup.sh clones it at commit c2789ef and
+pipeline/paradee.patch modifies scripts/common.py. pipeline/train_head_voices.py executes code from Paradee's
+scripts/train_vhead.py at run time; pipeline/export.py is derived from Paradee's export_paradee_v1_1.py.
+
+frontend/ reads the SEA-G2P SEAP dictionary format (pnnbao97/sea-g2p, Apache-2.0); the dictionary is not included.
+
+data/ contains text from Vietnamese Wikipedia (CC BY-SA 4.0) and text generated with Google Gemini; see data/README.md.

@@ -205,7 +205,7 @@ button:disabled{opacity:.55;cursor:default}
     const css=doc.createElement('style');if(opts.styleNonce)css.nonce=opts.styleNonce;css.textContent=STYLE;shadow.append(css);
     const template=doc.createElement('template');template.innerHTML=TEMPLATE;shadow.append(template.content.cloneNode(true));doc.body.append(host);
     const $=s=>shadow.querySelector(s), face=$('.face'),panel=$('.panel'),log=$('.log'),status=$('.status'),input=$('.input'),mic=$('.mic'),stop=$('.stop'),audio=$('.audio'),langSelect=$('.lang'),chatToggle=$('.chat-toggle'),voiceSwitch=$('.voice-switch'),caption=$('.caption');
-    let previousAudioRoute=null,changedAudioRoute=false;let pos=null,turns=[],apiKey='',request=null,busy=false,sequence=0,destroyed=false,voiceSession=false,recognition=null,utterance=null,lang=opts.language==='en-US'?'en-US':'vi-VN',drag=null,lastTouch=Date.now(),motion=null,listenTimer=null,recognitionTimer=null,speechTimer=null,silentTurns=0,lastCaption='',lastReply='',lastReplyLang='',outputPrimer=null;
+    let previousAudioRoute=null,changedAudioRoute=false;let pos=null,turns=[],apiKey='',request=null,busy=false,sequence=0,destroyed=false,voiceSession=false,recognition=null,utterance=null,lang=opts.language==='en-US'?'en-US':'vi-VN',drag=null,lastTouch=Date.now(),motion=null,listenTimer=null,recognitionTimer=null,speechTimer=null,silentTurns=0,lastCaption='',lastReply='',lastReplyLang='',outputPrimer=null,localOutput=null;
     const reduced=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const Recognition=root.SpeechRecognition||root.webkitSpeechRecognition;
     // Nothing changes for existing embeds. Only an explicit beta opt-in uses the adapter.
@@ -236,7 +236,7 @@ button:disabled{opacity:.55;cursor:default}
       try{id=root.localStorage.getItem(voiceKey(lang));}catch{}
       voicePick.value=voices.some(v=>voiceId(v)===id)?id:'';
     }
-    function unlockAudio(){try{if(root.speechSynthesis?.paused)root.speechSynthesis.resume();root.speechSynthesis?.getVoices?.()}catch{}}
+    function unlockAudio(){try{opts.localSpeech?.unlock?.();}catch{}try{if(root.speechSynthesis?.paused)root.speechSynthesis.resume();root.speechSynthesis?.getVoices?.()}catch{}}
 
     const listeners=[];const on=(el,type,fn,options)=>{el.addEventListener(type,fn,options);listeners.push(()=>el.removeEventListener(type,fn,options));};
     const otherLanguage=language=>language==='en-US'?'vi-VN':'en-US';
@@ -285,7 +285,7 @@ button:disabled{opacity:.55;cursor:default}
         root.speechSynthesis.speak(u);
       }catch{clearPrimer();}
     }
-    function cancelSpeech(){clearPrimer(true);clearTimeout(speechTimer);speechTimer=null;if(utterance){utterance.onstart=utterance.onend=utterance.onerror=null;utterance=null;try{root.speechSynthesis?.cancel()}catch{}}}
+    function cancelSpeech(){if(localOutput){localOutput.abort();localOutput=null;}clearPrimer(true);clearTimeout(speechTimer);speechTimer=null;if(utterance){utterance.onstart=utterance.onend=utterance.onerror=null;utterance=null;try{root.speechSynthesis?.cancel()}catch{}}}
     function stopRecognition(){clearTimeout(listenTimer);listenTimer=null;clearTimeout(recognitionTimer);recognitionTimer=null;if(recognition){const r=recognition;recognition=null;r.onend=r.onresult=r.onerror=r.onstart=r.onnomatch=r.ontranscribing=null;try{r.abort()}catch{}}}
     function cancel(){sequence++;voiceSession=false;silentTurns=0;if(probeFrom){lang=probeFrom;probeFrom=null;}stopRecognition();cancelSpeech();request?.abort();request=null;busy=false;$('.send').disabled=false;audioRoute('auto');state('idle');sayStatus('');}
     function failInput(text){cancel();sayStatus(text,true);if(direct)open();}
@@ -296,6 +296,18 @@ button:disabled{opacity:.55;cursor:default}
       if((!audio.checked&&!oneOff)||audio.disabled||doc.hidden||host.hidden||(!voiceSession&&panel.hidden&&!oneOff)){state('happy');if(voiceSession)sayStatus(text);resume();return;}
       const synth=root.speechSynthesis;let triedDefault=false,started=false;
       function outputFailure(){if(epoch!==sequence)return;cancelSpeech();state('happy');if(!voiceSession)audioRoute('auto');if(voiceSession&&direct){voiceSession=false;audioRoute('auto');syncControls();open();}sayStatus(lastReply?'Không phát được tiếng. Bấm Nghe lại để thử lại.':'Không phát được tiếng. Bạn có thể dùng chat chữ.',true);resume();}
+      if(opts.localSpeech?.supports?.(outputLanguage)){
+        const ctrl=new AbortController(),marker={};localOutput=ctrl;utterance=marker;
+        const valid=()=>utterance===marker&&sequence===epoch&&!destroyed;
+        let profile;try{profile=opts.voiceProfile?.(outputLanguage);}catch{}
+        audioRoute('playback');state('speaking');sayStatus('Rio (giọng nữ AI): '+text);
+        speechTimer=setTimeout(()=>{if(valid())outputFailure();},Math.min(120000,Math.max(35000,text.length*250+10000)));
+        Promise.resolve().then(()=>opts.localSpeech.play({text,language:outputLanguage,rate:profile?.rate||1,signal:ctrl.signal})).then(()=>{
+          if(!valid())return;clearTimeout(speechTimer);speechTimer=null;localOutput=null;utterance=null;
+          state('happy');sayStatus(voiceSession?text:'');if(!voiceSession)audioRoute('auto');resume();
+        }).catch(()=>{if(valid())outputFailure();});
+        return;
+      }
       function attempt(useDefault){
         if(epoch!==sequence||destroyed)return;
         try{audioRoute('playback');if(synth.paused)synth.resume();const u=new root.SpeechSynthesisUtterance(text);utterance=u;started=false;u.lang=outputLanguage;u.rate=outputLanguage==='en-US'?1.16:1.12;u.pitch=1.04;
