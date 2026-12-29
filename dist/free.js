@@ -171,7 +171,7 @@
     $("hint-btn").hidden=fun;$("translate").hidden=fun&&chatLang()==="vi-VN";$("mic-label").textContent=fun?"Bấm để nói":"Bấm để nói tiếng Anh";
   }
   function ready(){syncTalkLabels();
-    const available=!!recognition;
+    const available=canRecognize();
     $("answer").disabled=working;$("send").disabled=working;$("mic").disabled=working||!available;$("hint-btn").disabled=working;$("next").disabled=working;$("focus-mic").disabled=working||!available;$("focus-send").disabled=working||!$("answer").value.trim();$("focus-next").disabled=working;
     $("send").textContent=working?"…":"Gửi";
     $("mode-guided").disabled=working;$("mode-free").disabled=working;$("chat-style").disabled=working;$("chat-language").disabled=working;
@@ -190,15 +190,15 @@
     const list=$("topic-list");list.replaceChildren();
     topics.forEach((t,i)=>{const b=document.createElement("button");b.className="topic-btn"+(i===selected?" active":"");b.disabled=working;
       b.innerHTML='<span class="topic-icon">'+t.icon+'</span><span><strong>'+t.title+'</strong><small>'+t.en+'</small></span>'+(i===selected?'<span class="topic-check">●</span>':'');
-      b.onclick=()=>{if(i===selected)return;if(listening&&recognition)recognition.abort();selected=i;restart(false);if(innerWidth<=660)$("robot-card").scrollIntoView({behavior:"smooth",block:"start"});};list.append(b)});
+      b.onclick=()=>{if(i===selected)return;stopManualRecognition();selected=i;restart(false);if(innerWidth<=660)$("robot-card").scrollIntoView({behavior:"smooth",block:"start"});};list.append(b)});
   }
   function restart(announce=true){window.rioHandsfree?.stop("Đã làm mới hội thoại.");
-    if(working)return;if(listening&&recognition)recognition.abort();
+    if(working)return;stopManualRecognition();
     memory.turns=[];memory.last=null;errorMessage("");$("history").replaceChildren();$("feedback").hidden=true;$("hint").hidden=true;$("answer").value="";$("answer").placeholder=casual()?"Nói hoặc nhập chuyện bạn muốn kể…":"Nói hoặc nhập bất kỳ câu tiếng Anh nào...";
     $("topic-title").textContent=casual()?"Tán gẫu với Rio":"Hội thoại tự do";showReply(firstReply());mood("idle","Sẵn sàng");renderFreeTopics();ready();if(announce)speak(memory.last.reply,DEFAULT_SPEECH_RATE,chatLang());
   }
   function enterFree(){window.rioHandsfree?.stop("Đã chuyển chế độ.");
-    if(working)return;if(listening&&recognition)recognition.abort();
+    if(working)return;stopManualRecognition();
     active=true;window.rioFree.active=true;switchThread();memory.mode="free";document.body.classList.add("free-mode");document.body.classList.toggle("casual-mode",casual());
     $("mode-free").classList.add("active");$("mode-guided").classList.remove("active");$("mode-free").setAttribute("aria-pressed","true");$("mode-guided").setAttribute("aria-pressed","false");
     $("topic-title").textContent=casual()?"Tán gẫu với Rio":"Hội thoại tự do";$("answer").value="";$("answer").placeholder=casual()?"Nói hoặc nhập chuyện bạn muốn kể…":"Nói hoặc nhập bất kỳ câu tiếng Anh nào...";$("next").textContent="Làm mới";$("focus-next").textContent="Làm mới";$("hint-btn").textContent="Gợi ý";
@@ -211,12 +211,12 @@
     renderEngine();storeMemory();
   }
   function enterGuided(){window.rioHandsfree?.stop("Đã chuyển chế độ.");
-    if(working)return;if(listening&&recognition)recognition.abort();active=false;window.rioFree.active=false;memory.mode="guided";storeMemory();document.body.classList.remove("free-mode");document.body.classList.remove("casual-mode");
-    $("mode-guided").classList.add("active");$("mode-free").classList.remove("active");$("mode-free").setAttribute("aria-pressed","false");$("mode-guided").setAttribute("aria-pressed","true");$("answer").placeholder="Nhập câu trả lời bằng tiếng Anh...";$("send").textContent="Gửi";$("focus-next").textContent="Tiếp";$("feedback").hidden=true;errorMessage("");startQuestion();renderEngine();syncTalkLabels();$("focus-send").disabled=true;$("focus-mic").disabled=!recognition;$("focus-transcript").textContent="Bấm micro để bắt đầu nói";
+    if(working)return;stopManualRecognition();active=false;window.rioFree.active=false;memory.mode="guided";storeMemory();document.body.classList.remove("free-mode");document.body.classList.remove("casual-mode");
+    $("mode-guided").classList.add("active");$("mode-free").classList.remove("active");$("mode-free").setAttribute("aria-pressed","false");$("mode-guided").setAttribute("aria-pressed","true");$("answer").placeholder="Nhập câu trả lời bằng tiếng Anh...";$("send").textContent="Gửi";$("focus-next").textContent="Tiếp";$("feedback").hidden=true;errorMessage("");startQuestion();renderEngine();syncTalkLabels();$("focus-send").disabled=true;$("focus-mic").disabled=!canRecognize();$("focus-transcript").textContent="Bấm micro để bắt đầu nói";
   }
   async function submit(options={}){
     const answer=safe($("answer").value,600);if(!active||working||!answer)return;
-    if(listening&&recognition){recognition.abort();}errorMessage("");working=true;ready();renderFreeTopics();mood("think",apiKey?"AI đang suy nghĩ":"Đang phản hồi");$("hint").hidden=true;
+    stopManualRecognition();errorMessage("");working=true;ready();renderFreeTopics();mood("think",apiKey?"AI đang suy nghĩ":"Đang phản hồi");$("hint").hidden=true;
     let r;
     try{
       if(apiKey){
@@ -292,7 +292,7 @@
   $("copy-prompt").onclick=async()=>{try{await navigator.clipboard.writeText($("chatgpt-prompt").value);$("copy-status").textContent="Đã sao chép! Mở ChatGPT và dán lời nhắc."}catch{$("chatgpt-prompt").select();$("copy-status").textContent="Hãy chọn và sao chép phần lời nhắc."}};
   $("answer").addEventListener("input",()=>{$("focus-transcript").textContent=$("answer").value||"Bấm micro để nói";$("focus-send").disabled=!$("answer").value.trim()||(active&&working);});
   $("focus-mic").onclick=()=>toggleMic();$("focus-send").onclick=()=>{$("answer-form").requestSubmit();if(!active){$("focus-transcript").textContent=$("feedback").innerText;$("focus-send").disabled=true;$("focus-mic").disabled=true}}; 
-  $("focus-next").onclick=()=>{window.rioHandsfree?.stop("Đã chuyển câu hỏi.");if(active){window.rioFree.restart();}else{next();$("focus-transcript").textContent="Bấm micro để nói";$("focus-send").disabled=true;$("focus-mic").disabled=!recognition;}};
+  $("focus-next").onclick=()=>{window.rioHandsfree?.stop("Đã chuyển câu hỏi.");if(active){window.rioFree.restart();}else{next();$("focus-transcript").textContent="Bấm micro để nói";$("focus-send").disabled=true;$("focus-mic").disabled=!canRecognize();}};
   $("focus").addEventListener("click",()=>{if(window.rioHandsfree?.running)return;$("focus-mic").disabled=$("mic").disabled;$("focus-send").disabled=$("answer").disabled||!$("answer").value.trim();$("focus-transcript").textContent=$("answer").value||"Bấm micro để nói";});
   if(memory.mode==="guided")enterGuided();else enterFree();
 })();

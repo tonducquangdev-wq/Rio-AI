@@ -172,4 +172,50 @@ const tick=async()=>{await new Promise(resolve=>setImmediate(resolve))};
  console.log('PASS: 2-tab UI, local preferences, tap face control, wake gating, wake greeting, animated empathy state, management stop, continuous silence retry & proactive no-API prompt.');
  console.log('PASS: async Gemini waits for response, speaks only after reply, cancels pending request with Stop.');
  console.log('PASS: no auto mic on load; interim not sent; auto send after recognition end; synthesized correction and reply; auto re-listen only after TTS; stop cancels stale events; voice stop not sent; hidden page closes mic; permission error; silence cutoff; guided mode progression; progress preserved; no extra API calls.');
+ // Opt-in engines use a fake UI recognizer and local voice so network and mic
+ // lifecycle can be verified without user data or quota consumption.
+ let healthCalls=0,voicePrepared=0,voiceDisposed=0,localTurns=[],femaleInstance;
+ class CloudRec extends Rec{
+   constructor(){super();this.isWhisper=true;this.detectedLanguage='vi-VN';}
+ }
+ ctx.RioWhisper={supported:()=>true,create:()=>new CloudRec()};
+ ctx.Worker=class{};ctx.AudioContext=class{};ctx.crypto={subtle:{}};
+ ctx.RioKokoroVoice=class{
+   constructor(status){this.status=status;this.ready=false;femaleInstance=this}
+   async prepare(){voicePrepared++;this.ready=true}
+   supports(lang){return this.ready&&lang==='vi-VN'}
+   unlock(){}
+   play({text,language,rate,signal}){assert.equal(activeRecs,0);return new Promise((resolve,reject)=>{const turn={text,language,rate,signal,end:resolve};localTurns.push(turn);signal.addEventListener('abort',()=>reject(Error('cancelled')),{once:true})})}
+   dispose(){voiceDisposed++;this.ready=false}
+ };
+ const previousFetch=ctx.fetch;
+ ctx.fetch=(url,opts)=>{if(url==='/api/rio-transcribe'){assert.equal(opts.method,'GET');healthCalls++;return Promise.resolve({ok:true,json:async()=>({configured:true})});}return previousFetch(url,opts)};
+ vm.runInContext(fs.readFileSync('dist/pwa-engines.js','utf8'),ctx);
+ assert.equal(healthCalls,0);assert.equal(voicePrepared,0);assert.equal(activeRecs,0);
+ assert(!ctx.rioEngines.whisperEnabled());assert(!ctx.rioEngines.femaleVoice());
+ dom['tab-manage'].click();
+ dom['chat-style'].value='casual';dom['chat-language'].value='vi-VN';dom['chat-style'].dispatchEvent({type:'change'});
+ dom['whisper-consent'].checked=true;dom['whisper-consent'].dispatchEvent({type:'change'});await tick();
+ assert.equal(healthCalls,1);assert(ctx.rioEngines.whisperEnabled());assert.equal(activeRecs,0);
+ dom['female-voice-enable'].click();await tick();
+ assert.equal(voicePrepared,1);assert.equal(ctx.rioEngines.femaleVoice(),femaleInstance);assert.equal(localTurns.length,0);
+ dom['female-voice-sample'].click();await tick();assert.equal(localTurns.length,1);assert.equal(activeRecs,0);localTurns.at(-1).end();await tick();
+ dom['tab-robot'].click();dom['robot-touch'].click();r=recs.at(-1);
+ assert(r.isWhisper);assert.equal(r.languageMode,'auto');assert.equal(r.lang,'vi-VN');
+ r.result('Kể chuyện cười đi');r.end();await tick();
+ assert.equal(localTurns.length,2);assert.match(localTurns.at(-1).text,/robot/);assert.equal(localTurns.at(-1).language,'vi-VN');assert.equal(localTurns.at(-1).rate,1);assert.equal(activeRecs,0);
+ const cancelled=localTurns.at(-1);dom['face-stop'].click();assert(cancelled.signal.aborted);cancelled.end();await tick();assert(!ctx.rioHandsfree.running);assert.equal(activeRecs,0);
+ dom['robot-touch'].click();r=recs.at(-1);assert(r.isWhisper);r.result('Nói tiếng Anh');r.end();await tick();assert.equal(spoken.at(-1).lang,'en-US');spoken.at(-1).onend();runTimer(400);r=recs.at(-1);assert(r.isWhisper);assert.equal(r.languageMode,'auto');
+ r.error('whisper-quota');await tick();assert(!ctx.rioHandsfree.running);assert(!ctx.rioEngines.whisperEnabled());assert.equal(dom['whisper-consent'].checked,false);assert.equal(activeRecs,0);
+ dom['robot-touch'].click();r=recs.at(-1);assert(!r.isWhisper);dom['face-stop'].click();
+ // Opting back in then wake gating: native while waiting, Whisper only after explicit wake.
+ dom['tab-manage'].click();dom['wake-toggle'].checked=true;dom['wake-toggle'].dispatchEvent({type:'change'});dom['whisper-consent'].checked=true;dom['whisper-consent'].dispatchEvent({type:'change'});await tick();
+ dom['tab-robot'].click();dom['robot-touch'].click();r=recs.at(-1);assert(!r.isWhisper);assert.equal(ctx.rioHandsfree.phase,'standby');r.result('Hey Rio');r.end();await tick();spoken.at(-1).onend();runTimer(400);assert(recs.at(-1).isWhisper);dom['face-stop'].click();
+ dom['tab-manage'].click();dom['wake-toggle'].checked=false;dom['wake-toggle'].dispatchEvent({type:'change'});dom['chat-style'].value='lesson';dom['chat-style'].dispatchEvent({type:'change'});
+ dom['mic'].click();r=recs.at(-1);assert(r.isWhisper);assert.equal(r.languageMode,'fixed');assert.equal(r.lang,'en-US');
+ r.result('I like coffee');r.end();assert.equal(dom.answer.value,'I like coffee');assert.equal(activeRecs,0);
+ dom['mic'].click();r=recs.at(-1);assert(r.isWhisper);document.hidden=true;document.dispatch('visibilitychange');assert(r.aborted);assert.equal(activeRecs,0);assert.equal(ctx.rioEngines.femaleVoice(),null);assert.equal(voiceDisposed,1);
+ document.hidden=false;dom['whisper-consent'].checked=false;dom['whisper-consent'].dispatchEvent({type:'change'});assert(!ctx.rioEngines.whisperEnabled());
+ console.log('PASS: Whisper consent, no startup download/microphone, manual fixed-English and casual auto recognition, quota teardown without replay, local wake standby, Kokoro explicit load, VI-only output/cancel, visibility cleanup.');
+
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -54,6 +54,14 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices
  const ordinary=fixture({whisperAvailable:true});
  ordinary.fire('.face');assert.equal(ordinary.recordings[0].isWhisper,undefined,'ordinary embeds never activate the beta');
  ordinary.api.destroy();
+ const toggle=fixture({whisperAvailable:true});
+ assert(toggle.api.setWhisperEnabled(true));
+ assert.equal(toggle.recordings.length,0,'changing setting never starts mic');
+ toggle.fire('.face');assert(toggle.recordings[0].isWhisper);
+ assert(toggle.api.setWhisperEnabled(false));
+ assert(toggle.recordings[0].aborted);
+ toggle.fire('.face');assert.equal(toggle.recordings[1].isWhisper,undefined);
+ toggle.api.destroy();
  const transcripts=[];
  const beta=fixture({whisperAvailable:true,opts:{whisperBeta:true,onTranscript:t=>transcripts.push(t)}});
  assert.equal(beta.recordings.length,0);

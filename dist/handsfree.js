@@ -55,10 +55,10 @@
     if(!running)return;
     running=false;$("live-heard").hidden=true;generation++;clearTimers();reviewPending=null;window.rioUI?.review(null);
     if(wakeLock){const lock=wakeLock;wakeLock=null;try{Promise.resolve(lock.release()).catch(()=>{})}catch{}}
-    const old=rec;rec=null;if(old){old.onstart=old.onresult=old.onerror=old.onend=old.onspeechend=null;try{old.abort()}catch{}}
+    const old=rec;rec=null;if(old){old.onstart=old.onresult=old.onerror=old.onend=old.onspeechend=old.ontranscribing=null;try{old.abort()}catch{}}
     if(utterance){utterance=null;window.rioVoice?.cancel();}
     if(isAutoRequest){isAutoRequest=false;window.rioFree?.abortPending?.();}
-    renderButtons();setPhase("off",message);mood("idle","Rảnh tay đã dừng");
+    window.rioVoice?.route("auto");renderButtons();setPhase("off",message);mood("idle","Rảnh tay đã dừng");
     // Keep a recognized draft after an API or speech-output failure, so the
     // learner can recover it manually rather than silently sending twice.
     $("focus-send").disabled=$("answer").disabled||!$("answer").value.trim();
@@ -74,6 +74,8 @@
   }
   function failureMessage(code){
     if(code==="not-allowed"||code==="service-not-allowed")return "Micro chưa được phép. Mở Safari, cho phép micro (và bật Siri nếu cần), rồi chạm khuôn mặt Rio.";
+    if(code==="whisper-quota")return "Whisper đã hết hạn mức miễn phí. Nhận diện trình duyệt đã được chọn lại; chạm Rio hoặc nhập chữ để tiếp tục.";
+    if(code==="whisper-unavailable")return "Whisper tạm thời không khả dụng. Nhận diện trình duyệt đã được chọn lại; chạm Rio hoặc nhập chữ để tiếp tục.";
     if(code==="network")return "Dịch vụ nhận dạng giọng nói bị gián đoạn. Kiểm tra Internet rồi bật lại.";
     if(code==="audio-capture")return "Không tìm thấy micro khả dụng. Kiểm tra thiết bị rồi bật lại.";
     if(code==="language-not-supported")return "Thiết bị chưa hỗ trợ nhận dạng ngôn ngữ đã chọn. Hãy dùng bàn phím hoặc trình duyệt khác.";
@@ -86,19 +88,25 @@
       stop("Rio chưa sẵn sàng. Đợi phản hồi hoàn tất rồi bật lại.");return;
     }
     let thisRec;
-    try{thisRec=new Recognition()}catch{stop("Trình duyệt không thể mở micro. Hãy thử bằng Safari.");return;}
+    try{
+      // Keep the optional wake-word standby local to the browser. Do not send
+      // background utterances to Cloudflare before the user calls Rio.
+      thisRec=window.rioEngines?window.rioEngines.createRecognition(!waiting()):Recognition?new Recognition():null;
+      if(!thisRec){stop(waiting()?"Chờ Hey Rio cần nhận diện trình duyệt. Hãy tắt tùy chọn Chờ Hey Rio.":"Trình duyệt không thể mở micro. Hãy thử bằng Safari.");return;}
+    }catch{stop("Trình duyệt không thể mở micro. Hãy thử bằng Safari.");return;}
     rec=thisRec;
-    thisRec.lang=reviewPending?"en-US":chatLanguage();thisRec.continuous=false;thisRec.interimResults=true;thisRec.maxAlternatives=1;
+    thisRec.lang=reviewPending?"en-US":chatLanguage();thisRec.languageMode=!reviewPending&&window.rioFree?.isCasual?.()?"auto":"fixed";thisRec.continuous=false;thisRec.interimResults=true;thisRec.maxAlternatives=1;
     let finalText="", confidence=null, failure=null, sawFinal=false, listenStarted=Date.now();
     const currentRec=()=>valid(token)&&rec===thisRec;
     setPhase(waiting()?"standby":"listen","Đang mở micro…");
     if(listenTimer!==null)clearTimeout(listenTimer);
     // Includes permission/start time. Never keep retrying if a browser fails to end.
-    listenTimer=setTimeout(()=>{if(currentRec())stop("Đã dừng vì micro không phản hồi. Kiểm tra quyền rồi bật lại.");},25000);
+    listenTimer=setTimeout(()=>{if(currentRec())stop("Đã dừng vì micro không phản hồi. Kiểm tra quyền rồi bật lại.");},thisRec.isWhisper?42000:25000);
     thisRec.onstart=()=>{
       if(!currentRec())return;
       listenStarted=Date.now();
-      setPhase(waiting()?"standby":"listen",waiting()?"Đang chờ lời gọi Hey Rio.":"Đang lắng nghe");
+      setPhase(waiting()?"standby":"listen",waiting()?"Đang chờ lời gọi Hey Rio.":thisRec.isWhisper?"Whisper đang lắng nghe":"Đang lắng nghe");
+      if(thisRec.isWhisper){showTranscript("");return;}
       clearTimeout(listenTimer);
       listenTimer=setTimeout(()=>{
         if(!currentRec())return;
@@ -109,6 +117,7 @@
       // A normal turn should finish on silence. The watchdog covers engines
       // that never deliver an end event.
     };
+    thisRec.ontranscribing=()=>{if(currentRec())setPhase("think","Whisper đang nhận dạng · micro đã tắt.");};
     thisRec.onresult=e=>{
       if(!currentRec())return;
       let finals=[],interims=[],confidences=[];
@@ -127,7 +136,7 @@
           setPhase(waiting()?"standby":"listen",waiting()?"Chờ lời gọi Hey Rio":"Đã nghe xong");
           // Some implementations automatically close after a final result;
           // stop only if they haven't done so. Submission waits for onend.
-          clearTimeout(endTimer);endTimer=setTimeout(()=>{if(currentRec()){try{thisRec.stop()}catch{}}},650);
+          if(!thisRec.isWhisper){clearTimeout(endTimer);endTimer=setTimeout(()=>{if(currentRec()){try{thisRec.stop()}catch{}}},650);}
         }
       }
     };
@@ -135,11 +144,11 @@
       if(!currentRec())return;
       failure=e.error||"unknown";
       // Non-silence errors are terminal; no recursive permission prompts.
-      if(failure!=="no-speech")stop(failureMessage(failure));
+      if(failure!=="no-speech"){stop(failureMessage(failure));window.rioEngines?.recognitionFailure?.(failure);}
     };
     thisRec.onend=()=>{
       if(!currentRec())return;
-      rec=null;thisRec.onstart=thisRec.onresult=thisRec.onerror=thisRec.onend=null;
+      rec=null;thisRec.onstart=thisRec.onresult=thisRec.onerror=thisRec.onend=thisRec.ontranscribing=null;
       clearTimeout(listenTimer);clearTimeout(endTimer);listenTimer=endTimer=null;
       if(failure&&failure!=="no-speech"){stop(failureMessage(failure));return;}
       if(!finalText){
@@ -293,7 +302,8 @@
   }
   function start(options={}){
     if(running)return;
-    if(!Recognition){unavailable("Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Trên iPhone hãy thử mở bằng Safari.");return;}
+    if(!Recognition&&!window.rioEngines?.whisperEnabled?.()){unavailable("Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Chọn Whisper trong Quản lý hoặc nhập chữ.");return;}
+    if(!Recognition&&wakeMode()&&!options.review){unavailable("Chờ Hey Rio cần nhận diện trình duyệt. Hãy tắt tùy chọn Chờ Hey Rio để dùng Whisper.");return;}
     if(!window.rioVoice?.supports){unavailable("Trình duyệt chưa hỗ trợ giọng đọc tự động.");return;}
     if(document.hidden){unavailable("Mở trang Rio để bắt đầu.");return;}
     if(listening||manualStarting){unavailable("Hãy kết thúc lượt micro thủ công trước.");return;}
@@ -301,7 +311,7 @@
     if(!window.rioFree?.active&&(answered||finished)){next(false);if(finished)next(false);}
     // Start on the actual button interaction so browser microphone
     // permission can be requested. First, say hello or answer the displayed question.
-    window.rioVoice.cancel();
+    window.rioVoice.cancel();window.rioEngines?.unlock?.();
     const retry=options.retry?failedReply:null;failedReply=null;window.rioUI?.audioFailure(null);
     running=true;const token=++generation;silenceCount=0;quickSilences=0;awake=!!options.review||!wakeMode();lastActivity=Date.now();lastNudge=0;reviewPending=null;lastSpoken="";lastLanguage=chatLanguage();showTranscript("");
     renderButtons();

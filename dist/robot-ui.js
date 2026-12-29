@@ -73,7 +73,7 @@
     // even if the user had previously activated a session in another view.
     if(tab!=="robot"){
       window.rioHandsfree?.stop("Chạm Rio để bắt đầu");
-      if((listening||manualStarting)&&recognition){try{recognition.abort()}catch{}}
+      stopManualRecognition();
     }
     $("robot-card").classList.remove("focused");
     if(tab==="manage")window.rioVoice?.cancel();selectTab("robot");syncCaption();engine(window.rioFree?.isConnected());
@@ -81,7 +81,7 @@
   }
   function openManage(){
     if(tab==="manage")return;
-    window.rioHandsfree?.stop("Đã dừng khi chuyển sang Quản lý.");window.rioVoice?.cancel();
+    window.rioHandsfree?.stop("Đã dừng khi chuyển sang Quản lý.");stopManualRecognition();window.rioVoice?.cancel();
     selectTab("manage");showPage("settings");syncSettings();
   }
   function applyEyeColor(color){

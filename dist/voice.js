@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   // One output controller for sample audio, iOS activation and conversation.
-  // Never send text to an external TTS provider: use on-device browser voices.
+  // System voices remain the default; opted-in Kokoro synthesizes locally.
   const synth=window.speechSynthesis, U=window.SpeechSynthesisUtterance;
   const platform=navigator.platform||"", agent=navigator.userAgent||"";
   const ios=/iPhone|iPad|iPod/i.test(agent)||(/Mac/i.test(platform)&&navigator.maxTouchPoints>1);
@@ -18,14 +18,34 @@
     const list=matching(lang);
     return list.find(v=>v.localService&&/Samantha|Ava|Tom|Evan|Linh|Google US English/i.test(v.name))||list.find(v=>v.localService)||list.find(v=>v.default)||list[0]||(lang==="vi-VN"?available.find(v=>normalize(v.lang).startsWith("vi")):null);
   }
-  function detach(job){if(job.timer!=null)clearTimeout(job.timer);job.timer=null;if(job.u)job.u.onstart=job.u.onend=job.u.onerror=null;job.u=null}
+  function detach(job){if(job.timer!=null)clearTimeout(job.timer);job.timer=null;if(job.u)job.u.onstart=job.u.onend=job.u.onerror=null;job.u=null;job.controller?.abort();job.controller=null}
   function cancel(){
     if(!active)return;
     const old=active;active=null;detach(old);
-    try{synth.cancel()}catch{}
+    if(!old.local)try{synth.cancel()}catch{}
   }
   function play(text,{lang="en-US",rate=DEFAULT_SPEECH_RATE,onStart=()=>{},onEnd=()=>{},onError=()=>{}}={}){
     cancel();
+    const female=window.rioEngines?.femaleVoice?.();
+    if(female?.supports?.(lang)){
+      const job={timer:null,u:null,local:true,controller:new AbortController()};active=job;
+      const signal=job.controller.signal;
+      route("playback");female.unlock();
+      onStart();
+      if(active!==job)return;
+      function fail(){
+        if(active!==job)return;
+        active=null;detach(job);onError("local-voice");
+      }
+      job.timer=setTimeout(fail,120000);
+      // One local synthesis attempt. Cancelled or partially spoken text is
+      // never replayed via the system voice without the user's choice.
+      Promise.resolve(female.play({text,language:lang,rate:rate===DEFAULT_SPEECH_RATE?1:Math.max(.85,Math.min(1.12,Number(rate)||1)),signal})).then(()=>{
+        if(active!==job)return;
+        active=null;detach(job);onEnd();
+      }).catch(fail);
+      return;
+    }
     if(!supports){onError("unsupported");return;}
     const job={timer:null,u:null,started:false,attempt:0};active=job;
     function fail(code){
@@ -65,7 +85,7 @@
     }
     attempt();
   }
-  window.rioVoice={play,cancel,route,ios,supports,get primed(){return primed}};
+  window.rioVoice={play,cancel,route,ios,get supports(){return supports||!!window.rioEngines?.femaleVoice?.()},get primed(){return primed}};
   document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();primed=false}});
   window.addEventListener("pagehide",cancel);
 })();

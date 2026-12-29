@@ -14,6 +14,7 @@ const suites={
     ['tests/rio-sdk-test.cjs',{}],
     ['tests/rio-shared-test.mjs',{}],
     ['tests/rio-sdk-voice-test.cjs',{}],
+    ['tests/rio-kokoro-voice-test.cjs',{}],
     ['tests/rio-whisper-capture-test.cjs',{}],
     ['tests/rio-whisper-server-test.mjs',{}],
     ['tests/rio-sdk-cache-test.cjs',{}],

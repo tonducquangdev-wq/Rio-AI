@@ -4,3 +4,12 @@ compatibility_date = "2026-12-19"
 
 [ai]
 binding = "AI"
+
+# The account was verified on Workers Free on 2026-12-29. Keep it Free,
+# and remove this flag before enabling any billed Workers AI plan.
+# Explicitly retain the AI binding in the production override.
+[env.production.vars]
+RIO_WHISPER_FREE_VERIFIED = "1"
+
+[env.production.ai]
+binding = "AI"

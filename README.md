@@ -4,8 +4,8 @@ Robot AI đồng hành song ngữ, trò chuyện vui và luyện giao tiếp ti�
 
 | Sản phẩm | Phiên bản hiện tại | Đường dẫn |
 | --- | --- | --- |
-| Rio AI PWA | 6.1.1 | [Ứng dụng cá nhân](https://rio-ai.pages.dev/) |
-| Rio AI SDK | 7.3.2 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
+| Rio AI PWA | 6.1.2 | [Ứng dụng cá nhân](https://rio-ai.pages.dev/) |
+| Rio AI SDK | 7.4.0 | [SDK nhúng website](https://rio-ai.pages.dev/sdk/demo.html) |
 
 Rio là một ứng dụng web/PWA chạy trên iPhone 15 và Windows 11, không cần bo mạch ESP32 hay cài Python. Mục tiêu là trải nghiệm giống một robot nhỏ đang sống trên màn hình, chứ không phải một trang chat chi chít nút bấm.
 
@@ -31,14 +31,14 @@ Nguồn thông tin phiên bản của dự án là [versions.json](versions.json
 | --- | --- | --- |
 | Mã nguồn | `dist/` (trừ `sdk/` và cấu hình dùng chung) | `dist/sdk/`, `functions/api/rio-chat.js`, `examples/` |
 | Phiên bản hiển thị | `dist/index.html` (title và version-note) | `dist/sdk/rio.js` (VERSION và banner), `dist/sdk/demo.html` (title và nhãn demo) |
-| Cache | `pwa.cacheRevision` (hiện tại 612), `index.html`, `manifest.json`, `sw.js` | URL ổn định `/sdk/rio.js`, revalidation bằng `dist/_headers` |
+| Cache | `pwa.cacheRevision` (hiện tại 613), `index.html`, `manifest.json`, `sw.js` | URL ổn định `/sdk/rio.js`, revalidation bằng `dist/_headers` |
 | Kiểm thử riêng | `npm run test:pwa` | `npm run test:sdk` |
 
 ### Quy trình phát hành PWA
 
 1. Chỉ chỉnh mã PWA, giữ nguyên SDK và backend SDK nếu không liên quan.
 2. Tăng `pwa.version` trong `versions.json` theo phiên bản mới (ví dụ 6.2.0). Đồng bộ title và version-note ở `dist/index.html`, bảng phiên bản và lịch sử PWA trong README.
-3. Khi phát hành tài nguyên PWA mới, tăng `pwa.cacheRevision` (số nguyên tăng dần, hiện tại 612, không bắt buộc trùng phiên bản SemVer). Đồng bộ tất cả query `?v=` trong HTML, manifest, danh sách tài nguyên và tên cache `rio-static-...` trong service worker. Không đổi key lưu dữ liệu học trừ khi có migration.
+3. Khi phát hành tài nguyên PWA mới, tăng `pwa.cacheRevision` (số nguyên tăng dần, hiện tại 613, không bắt buộc trùng phiên bản SemVer). Đồng bộ tất cả query `?v=` trong HTML, manifest, danh sách tài nguyên và tên cache `rio-static-...` trong service worker. Không đổi key lưu dữ liệu học trừ khi có migration.
 4. Chạy `npm run test:pwa`, sau đó `npm test`. Giữ `sdk.version` nguyên. Commit với tên rõ ràng như `Rio PWA 6.2.0: ...`.
 
 ### Quy trình phát hành SDK
@@ -76,11 +76,16 @@ Thử tại [demo SDK](https://rio-ai.pages.dev/sdk/demo.html). Mặc định Ri
 - Giữ `Rio.init(options)` và các phương thức công khai tương thích khi phát hành bản mới trên URL này. Nếu buộc phải đổi API không tương thích, tạo đường dẫn major mới và hướng dẫn nâng cấp riêng. Nếu web chủ cố định nội dung bằng SRI hash, tự host hoặc pin theo commit, phải cập nhật thủ công (không tắt các biện pháp bảo mật của web một cách tự động).
 - Kiểm tra live bằng `curl -I https://rio-ai.pages.dev/sdk/rio.js` (xem Cache-Control và ETag), và phiên bản thực tế bằng `Rio.version` trong DevTools của web nhúng. Để thử conditional GET, gửi ETag hiện tại qua `If-None-Match`; phản hồi 304 là bình thường khi file chưa đổi.
 
-### Whisper beta (SDK 7.3.2)
+### Whisper và giọng nữ AI (SDK 7.4.0, tính năng tùy chọn)
 
-Thử tại `/sdk/whisper.html`. Ứng dụng PWA và các website đã nhúng Rio mặc định vẫn nhận diện bằng Web Speech API. Người dùng phải bật thử nghiệm rõ ràng trước khi mở micro. Bộ nhận diện tạo bản WAV mono 16 kHz tối đa 12 giây, nhận diện khi ngừng nói, gửi qua HTTPS cùng origin đến `/api/rio-transcribe`, không ghi âm nền hoặc lưu file/nhật ký nội dung. Whisper tự xác định ngôn ngữ ở chế độ auto; chọn VI/EN sẽ giữ ngôn ngữ. Hỗ trợ chuyển ngôn ngữ giữa các lượt, chất lượng trộn hai ngôn ngữ trong một câu cần thử thực tế. Khi hết hạn mức, mất mạng hoặc model lỗi, yêu cầu người dùng nói lại bằng Web Speech; không tự gửi lại bản ghi.
+Bật trực tiếp trên trang `/sdk/demo.html`, PWA Rio, hoặc kiểm tra tại `/sdk/whisper.html`. Mặc định các trang vẫn nhận diện bằng Web Speech API. Người dùng phải tự bật trước khi mở micro. Bộ nhận diện tạo bản WAV mono 16 kHz tối đa 12 giây, nhận diện khi ngừng nói, gửi qua HTTPS cùng origin đến `/api/rio-transcribe`, không ghi âm nền hoặc lưu file/nhật ký nội dung. Whisper tự xác định ngôn ngữ ở chế độ auto; chọn VI/EN sẽ giữ ngôn ngữ. Hỗ trợ chuyển ngôn ngữ giữa các lượt, chất lượng trộn hai ngôn ngữ trong một câu cần thử thực tế. Khi hết hạn mức, mất mạng hoặc model lỗi, yêu cầu người dùng nói lại bằng Web Speech; không tự gửi lại bản ghi.
 
-**Mặc định API thử nghiệm bị tắt.** Chỉ sau khi xác nhận tài khoản Workers vẫn dùng Free, đặt biến môi trường `RIO_WHISPER_FREE_VERIFIED=1` trong môi trường Preview (không bật billing). HTTP GET báo configured mà không gọi AI. Đường dẫn chỉ phục vụ origin Pages của Rio; POST giới hạn WAV chuẩn, tối đa 12 giây, 4 lượt/phút và 25 lượt/ngày/IP, 120 lượt/ngày/location (best effort). Free quota của Workers AI vẫn là giới hạn thật, không dùng API key phía client. Khi hết quota trả 429, không nâng cấp gói. Cloudflare công bố model zero-data-retention: [Whisper](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/). Cài đặt trên website khác sẽ được làm riêng sau khi kiểm thử trên iPhone/Windows. Trang beta có nghe thử giọng VI/EN độc lập với micro; ưu tiên giọng Enhanced/Premium/Natural nếu thiết bị có, mặc định tốc độ 1 và pitch 1, tùy chỉnh tốc độ. Giọng hệ thống vẫn là mặc định. Có thêm thử nghiệm **giọng nữ Kokoro-Vietnamese Lite**: người dùng chủ động bật, tải từ điển SEA-G2P (60 MB), model (9.2 MB) và ONNX Runtime WASM (14.2 MB) lần đầu, kiểm SHA-256 và cache chỉ tài sản công khai; văn bản tổng hợp và audio tạo tại trình duyệt, không gửi đến nhà cung cấp TTS. CPU WASM một luồng; iPhone thực tế cần kiểm thử. Không thay PWA hoặc trang nhúng. Nguồn: [Kokoro-Vietnamese-Lite](https://huggingface.co/loanhviet/Kokoro-Vietnamese-Lite) Apache-2.0, frontend [loanhviet](https://github.com/loanhviet/kokoro-vietnamese-distill), SEA-G2P Apache-2.0 và ONNX Runtime Web MIT. License/NOTICE tại `dist/sdk/kokoro/vendor`.
+**API chỉ bật khi đã xác nhận Workers Free.** Production dùng cờ không phải bí mật `RIO_WHISPER_FREE_VERIFIED=1` trong cấu hình production của `wrangler.toml` (đã xác nhận gói Free ngày 29/12/2026); preview giữ cấu hình riêng. Tắt cờ trước khi đổi sang gói có tính phí. HTTP GET báo configured mà không gọi AI. Đường dẫn chỉ phục vụ origin Pages của Rio; POST giới hạn WAV chuẩn, tối đa 12 giây, 4 lượt/phút và 25 lượt/ngày/IP, 120 lượt/ngày/location (best effort). Free quota của Workers AI vẫn là giới hạn thật, không dùng API key phía client. Khi hết quota trả 429, không nâng cấp gói. Cloudflare công bố model zero-data-retention: [Whisper](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/). Website khác cần tích hợp chủ động như dưới đây, không tự đổi. Trang beta có nghe thử giọng VI/EN độc lập với micro; ưu tiên giọng Enhanced/Premium/Natural nếu thiết bị có, mặc định tốc độ 1 và pitch 1, tùy chỉnh tốc độ. Giọng hệ thống vẫn là mặc định. Có thêm thử nghiệm **giọng nữ Kokoro-Vietnamese Lite**: người dùng chủ động bật, tải từ điển SEA-G2P (60 MB), model (9.2 MB) và ONNX Runtime WASM (14.2 MB) lần đầu, kiểm SHA-256 và cache chỉ tài sản công khai; văn bản tổng hợp và audio tạo tại trình duyệt, không gửi đến nhà cung cấp TTS. CPU WASM một luồng; iPhone thực tế cần kiểm thử. Mặc định không tự tải model khi mở trang. Các website đã nhúng SDK không thay đổi chế độ giọng nói tự động. Nguồn: [Kokoro-Vietnamese-Lite](https://huggingface.co/loanhviet/Kokoro-Vietnamese-Lite) Apache-2.0, frontend [loanhviet](https://github.com/loanhviet/kokoro-vietnamese-distill), SEA-G2P Apache-2.0 và ONNX Runtime Web MIT. License/NOTICE tại `dist/sdk/kokoro/vendor`.
+
+#### Tích hợp vào website riêng (SDK opt-in)
+- Chỉ cần script ổn định `rio.js` nếu không cần tính năng mới. Nếu cần giọng nữ AI, tự host thư mục `dist/sdk/kokoro/` nguyên cấu trúc trong origin của website (worker module phải cùng origin); nạp `kokoro/voice.js`, tạo `const voice = new RioKokoroVoice(statusCallback)` và truyền `localSpeech: voice, naturalSpeech: true` cho `Rio.init`. Gọi `voice.prepare()` trong thao tác bấm nút rõ ràng, sau khi báo dung lượng lần đầu (~86 MB); `voice.dispose()` khi rời trang. Không gọi prepare trên startup. `rio.previewSpeech(text,'vi-VN')` chỉ phát mẫu, không mở mic. `rio.stopVoice()` trước khi tắt hoặc đổi bộ đọc.
+- Nếu cần Whisper, self-host `whisper-recognizer.js` và triển khai endpoint cùng origin `/api/rio-transcribe` theo hợp đồng WAV + guard của server Rio; không cài CORS wildcard hoặc bỏ rate limit. Sau khi người dùng đồng ý truyền audio, gọi `rio.setWhisperEnabled(true)`; tắt bằng `false`. Cả hai chỉ đổi engine trong phiên, không tự mở micro. Có thể dùng `onTranscript` để hiện engine và ngôn ngữ được nhận diện. SDK chính không tự gửi âm thanh từ website khác đến Rio Pages. Các tích hợp pin SDK cần nâng cấp riêng.
+- Khi lựa chọn giọng AI gặp lỗi trên thiết bị, cho người dùng quay về giọng hệ thống và đọc caption; tránh tự động phát lại một câu đang nói dở.
 
 ### Nhận giọng và đổi ngôn ngữ (SDK 7.3.1)
 
@@ -393,6 +398,7 @@ Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản n
 
 ### Rio SDK
 
+- **7.4.0 SDK** — Whisper và giọng nữ AI tùy chọn; SDK demo hỗ trợ bật/tắt và agent như cũ.
 - **7.3.2 SDK (beta)** — Whisper thử nghiệm theo từng câu trên trang riêng, opt-in, có giới hạn và nhận diện cũ dự phòng. PWA không đổi.
 - **7.3.1 SDK** — Mở mic ngay khi chạm, chọn giọng theo thiết bị, nghe lại không tự bật đọc trả lời, đổi VI/EN trong phần chat và thử lại một lần khi nhận giọng không rõ. PWA không đổi.
 - **7.3.0 SDK** — Agent ba cấp độ, capability allowlist, schema tham số, xác nhận, kế hoạch tối đa ba bước, phản hồi kết quả thật, demo timer và test. PWA không đổi.
@@ -403,6 +409,7 @@ Có thể dùng dịch vụ hosting tĩnh khác hỗ trợ HTTPS, xuất bản n
 
 ### Rio PWA
 
+- **6.1.2** — Tùy chọn Whisper và giọng nữ AI Kokoro, dữ liệu cá nhân và chức năng hiện tại giữ nguyên. Cache revision 613.
 - **6.1.1** — Bỏ khối Giọng nói, tự chọn giọng và tốc độ, giữ chức năng dịch/Hey Rio, đồng bộ icon iPhone mới.
 - **6.1** — Mắt đối xứng, bỏ hàng chấm, cách xưng hô mình/bạn, tăng ngữ cảnh và cải thiện hướng dẫn dịch, hỏi lại khi âm thanh nhận dạng chưa rõ, kiểm thử mới.
 - **6.0** — Gemini Live thử nghiệm, âm thanh hai chiều, nhận diện song ngữ, giọng Puck/Leda/Zephyr, ngắt lời, ngữ cảnh hội thoại và kiểm thử Live.

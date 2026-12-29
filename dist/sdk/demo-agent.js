@@ -23,6 +23,32 @@
     {id:'timer.stop',label:'Dừng bộ đếm',kind:'safe',description:'Stop and reset the website timer / dừng bộ đếm.',run(_,{language}){stop();return {ok:true,message:say(language,'Mình đã dừng bộ đếm.','I stopped the timer.')};}},
     {id:'page.timer',label:'Mở khu vực bộ đếm',kind:'safe',description:'Scroll to the timer section on this website / cuộn tới bộ đếm.',run(_,{language}){$('agent-demo').scrollIntoView({block:'center',behavior:'auto'});return {ok:true,message:say(language,'Đã chuyển đến khu vực bộ đếm.','I moved to the timer section.')};}}
   ];
-  const rio=Rio.init({language:'auto',agent:{level:3,actions},context:()=>'Public demo: countdown timer (1–120 minutes), start/stop, status and scroll-to-timer. No other actions.'});
+  const female=typeof RioKokoroVoice==='function'?new RioKokoroVoice(msg=>{$('kokoro-status').textContent=msg;}):null;
+  const rio=Rio.init({language:'auto',naturalSpeech:true,localSpeech:female,agent:{level:3,actions},context:()=>'Public demo: countdown timer (1–120 minutes), start/stop, status and scroll-to-timer. No other actions.'});
+  if(female){
+    let generation=0;
+    const enable=$('kokoro-enable'),disable=$('kokoro-disable'),sample=$('kokoro-sample');
+    function disableVoice(){++generation;rio.stopVoice();female.dispose();enable.disabled=false;disable.hidden=true;sample.disabled=false;$('kokoro-status').textContent='Đã quay về giọng máy.';}
+    enable.addEventListener('click',async()=>{
+      const id=++generation;rio.stopVoice();enable.disabled=true;disable.hidden=false;sample.disabled=true;
+      try{await female.prepare();if(id===generation)$('kokoro-status').textContent='Giọng nữ AI đã sẵn sàng.';}
+      catch(e){if(id===generation){disableVoice();$('kokoro-status').textContent='Chưa tải được giọng AI. Thử lại với Wi-Fi.';}}
+      finally{if(id===generation)sample.disabled=false;}
+    });
+    disable.addEventListener('click',disableVoice);
+    sample.addEventListener('click',()=>rio.previewSpeech('Chào bạn, mình là Rio. Hôm nay mình cùng học một chút nhé!','vi-VN'));
+    window.addEventListener('pagehide',disableVoice);
+  }
+  if(typeof fetch==='function'&&typeof RioWhisper!=='undefined'){
+    const toggle=$('whisper-toggle'),label=$('whisper-status');
+    fetch('/api/rio-transcribe',{cache:'no-store',credentials:'omit'}).then(r=>r.ok?r.json():{}).then(data=>{
+      toggle.disabled=!(data.configured===true&&RioWhisper.supported());
+      label.textContent=toggle.disabled?'Whisper chưa khả dụng. Giọng nhận diện thường vẫn dùng được.':'Whisper đã sẵn sàng. Bật nếu bạn muốn dùng.';
+    }).catch(()=>{label.textContent='Không kiểm tra được Whisper.';});
+    toggle.addEventListener('change',()=>{
+      if(!rio.setWhisperEnabled(toggle.checked)){toggle.checked=false;label.textContent='Thiết bị chưa hỗ trợ Whisper.';return;}
+      label.textContent=toggle.checked?'Đã bật Whisper. Chạm Rio để nói.':'Đã quay về nhận diện của trình duyệt.';
+    });
+  }
   $('open-rio').addEventListener('click',()=>rio.startVoice());$('open-text').addEventListener('click',()=>rio.open());
 })();

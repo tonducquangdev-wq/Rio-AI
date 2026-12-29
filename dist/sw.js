@@ -1,14 +1,15 @@
 "use strict";
 // Version isolated, public non-personal static assets only. Never cache
 // HTML, authenticated navigation responses, API requests or conversation data.
-const CACHE="rio-static-612";
+const CACHE="rio-static-613";
 const ROOT=new URL("./",self.location.href);
 const ASSETS=new Map([
-  ["app.js?v=612",/javascript|ecmascript/],["voice.js?v=612",/javascript|ecmascript/],
-  ["memory.js?v=612",/javascript|ecmascript/],["free.js?v=612",/javascript|ecmascript/],
-  ["handsfree.js?v=612",/javascript|ecmascript/],["robot-ui.js?v=612",/javascript|ecmascript/],
-  ["live.js?v=612",/javascript|ecmascript/],["pwa.js?v=612",/javascript|ecmascript/],["style.css?v=612",/text\/css/],
-  ["manifest.json?v=612",/json/],["icon.png?v=612",/image\/png/],["icon-192.png?v=612",/image\/png/],["rio-apple-touch.png?v=612",/image\/png/],
+  ["app.js?v=613",/javascript|ecmascript/],["voice.js?v=613",/javascript|ecmascript/],
+  ["memory.js?v=613",/javascript|ecmascript/],["free.js?v=613",/javascript|ecmascript/],
+  ["handsfree.js?v=613",/javascript|ecmascript/],["robot-ui.js?v=613",/javascript|ecmascript/],
+  ["live.js?v=613",/javascript|ecmascript/],["pwa.js?v=613",/javascript|ecmascript/],["pwa-engines.js?v=613",/javascript|ecmascript/],
+  ["style.css?v=613",/text\/css/],
+  ["manifest.json?v=613",/json/],["icon.png?v=613",/image\/png/],["icon-192.png?v=613",/image\/png/],["rio-apple-touch.png?v=613",/image\/png/],
   ["wallpaper-preview.png",/image\/png/],["rio-wallpaper.png",/image\/png/]
 ].map(([path,type])=>[new URL(path,ROOT).href,type]));
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE))});

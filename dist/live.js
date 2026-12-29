@@ -87,7 +87,7 @@
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC||!navigator.mediaDevices?.getUserMedia||!window.WebSocket){setPhase("off","Trình duyệt chưa hỗ trợ Live. Chọn Tiêu chuẩn.");$("face-note").textContent=status.textContent;return;}
     if(document.hidden)return;
-    classic.stop();window.rioVoice?.cancel();
+    classic.stop();window.stopManualRecognition?.();window.rioVoice?.cancel();
     const s={players:new Set(),next:0,user:"",reply:"",complete:false,ready:false};session=s;
     setPhase("think","Đang mở Live và xin quyền micro…");
     try{
@@ -114,7 +114,7 @@
       if(state.settings.keepAwake&&navigator.wakeLock?.request)navigator.wakeLock.request("screen").then(lock=>{if(session===s)s.lock=lock;else lock.release()}).catch(()=>{});
     }catch{if(session===s)stop("Không mở được micro hoặc âm thanh. Kiểm tra quyền Safari và thử lại.");}
   }
-  mode.addEventListener("change",()=>{ stop();classic.stop();status.textContent=enabled()?"Live đã chọn. Kết nối Gemini và chạm Rio để bắt đầu.":"Đang dùng giọng thiết bị."; });
+  mode.addEventListener("change",()=>{ stop();classic.stop();window.stopManualRecognition?.();window.rioVoice?.cancel();status.textContent=enabled()?"Live đã chọn. Kết nối Gemini và chạm Rio để bắt đầu.":"Đang dùng chế độ Tiêu chuẩn."; });
   // The explicit mode choice is per page session so audio streaming is opt-in again after reload.
   window.rioHandsfree={get running(){return !!session||classic.running},get phase(){return session?phase:classic.phase},
     start:o=>enabled()&&!o?.review?start():classic.start(o),

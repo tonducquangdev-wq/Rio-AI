@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Rio AI — Your little AI companion. Robot đồng hành trò chuyện song ngữ và luyện tiếng Anh mỗi ngày.">
-<link rel="apple-touch-icon" sizes="180x180" href="rio-apple-touch.png?v=612">
-<link rel="icon" type="image/png" href="icon.png?v=612">
-<link rel="manifest" href="manifest.json?v=612">
+<link rel="apple-touch-icon" sizes="180x180" href="rio-apple-touch.png?v=613">
+<link rel="icon" type="image/png" href="icon.png?v=613">
+<link rel="manifest" href="manifest.json?v=613">
 <meta name="apple-mobile-web-app-title" content="Rio">
-<title>Rio 6.1.1 — English Companion</title>
-<link rel="stylesheet" href="style.css?v=612">
+<title>Rio 6.1.2 — English Companion</title>
+<link rel="stylesheet" href="style.css?v=613">
 </head>
 <body class="robot-view">
 <main id="robot-page" class="robot-page" aria-label="Robot Rio">
@@ -54,7 +54,7 @@
 <div class="workspace">
 <div class="primary">
 <div class="robot-card" id="robot-card">
-<div class="robot-top"><div class="robot-state"><span class="status-dot"></span><span id="robot-status">Sẵn sàng</span></div><button class="icon-btn" id="close-focus" title="Thoát chế độ robot" aria-label="Thoát chế độ robot">×</button><span class="robot-model">RIO <small>6.1.1</small></span></div>
+<div class="robot-top"><div class="robot-state"><span class="status-dot"></span><span id="robot-status">Sẵn sàng</span></div><button class="icon-btn" id="close-focus" title="Thoát chế độ robot" aria-label="Thoát chế độ robot">×</button><span class="robot-model">RIO <small>6.1.2</small></span></div>
 <div class="robot-stage"><div class="orbit one"></div><div class="orbit two"></div><div class="bot" id="bot" data-mood="idle"><div class="bot-bezel"><div class="bot-head"><div class="sensor"></div><div class="eyes"><div class="eye left"></div><div class="eye right"></div></div><div class="mouth"><i></i><i></i><i></i></div><div class="faceside l"></div><div class="faceside r"></div></div></div><div class="base"></div></div></div>
 <div class="robot-speech"><div id="prompt" lang="en"></div><div id="translation"></div></div>
 <div class="robot-controls"><button id="hear" class="sound-btn" title="Nghe câu hỏi" aria-label="Nghe câu hỏi">◖)) <span>Nghe mẫu</span></button><button id="slow" class="sound-btn">0.7× <span>Đọc chậm</span></button><button id="translate" class="sound-btn">A/字 <span>Ẩn dịch</span></button></div>
@@ -94,9 +94,21 @@
     </div>
     <div class="panel compact-card">
       <h2>Trò chuyện</h2>
-      <label class="setting vertical"><b>Giọng AI trực tiếp · Gemini Live</b><select id="live-mode" class="manage-select"><option value="classic">Tiêu chuẩn · giọng thiết bị</option><option value="live">Live · âm thanh AI (thử nghiệm)</option></select><p>Live nghe và nói trực tiếp, tự nhận diện tiếng Việt và tiếng Anh. Micro mở cả khi Rio nói. Chỉ bật khi bạn đồng ý gửi âm thanh đến Google. Dùng khóa riêng trong phiên; khóa có thể thấy trong công cụ mạng của trình duyệt. Kiểm tra Free Tier trước khi dùng.</p></label>
+      <label class="setting vertical"><b>Giọng AI trực tiếp · Gemini Live</b><select id="live-mode" class="manage-select"><option value="classic">Tiêu chuẩn · tùy chọn giọng</option><option value="live">Live · âm thanh AI (thử nghiệm)</option></select><p>Live nghe và nói trực tiếp, tự nhận diện tiếng Việt và tiếng Anh. Micro mở cả khi Rio nói. Chỉ bật khi bạn đồng ý gửi âm thanh đến Google. Dùng khóa riêng trong phiên; khóa có thể thấy trong công cụ mạng của trình duyệt. Kiểm tra Free Tier trước khi dùng.</p></label>
       <label class="setting vertical"><b>Giọng Rio Live</b><select id="live-voice" class="manage-select"><option value="Puck">Puck · tinh nghịch</option><option value="Leda">Leda · trẻ trung</option><option value="Zephyr">Zephyr · sáng</option></select><p>Giọng AI có phong cách robot nhỏ. Chọn giọng trước khi chạm Rio.</p></label>
       <p id="live-status" class="note" role="status">Live cần kết nối Gemini. Nếu không khả dụng, chọn Tiêu chuẩn để dùng lại chức năng cũ.</p>
+      <details class="command-details">
+        <summary>Giọng nói AI · Tiêu chuẩn</summary>
+        <label class="setting"><div><b>Nhận diện Whisper miễn phí</b><p>Gửi mỗi đoạn nói ngắn (tối đa 12 giây) tới Cloudflare để nhận dạng. Không lưu bản ghi tại Rio. Tán gẫu tự nhận diện tiếng Việt/Anh; học tiếng Anh dùng tiếng Anh. Có hạn mức miễn phí.</p></div><input type="checkbox" class="toggle" id="whisper-consent" autocomplete="off"></label>
+        <p class="note" id="whisper-status" role="status">Đang dùng nhận diện trình duyệt.</p>
+        <div class="setting vertical"><b>Giọng nữ AI tiếng Việt · Kokoro</b><p>Tổng hợp giọng trên thiết bị, không gửi câu nói tới dịch vụ TTS. Lần đầu tải khoảng 86 MB; nên dùng Wi-Fi. Giọng tiếng Anh giữ nguyên. Khi dùng Kokoro, tốc độ tự nhiên mặc định là 1×; đọc chậm là 0.85×.</p>
+          <button type="button" id="female-voice-enable" class="outline">Bật giọng nữ AI</button>
+          <button type="button" id="female-voice-sample" class="outline small">Nghe thử tiếng Việt</button>
+          <button type="button" id="female-voice-disable" class="outline small" hidden>Dùng giọng thiết bị</button>
+          <p id="female-voice-status" class="note" role="status">Đang dùng giọng thiết bị.</p>
+        </div>
+        <p class="note">Chỉ áp dụng cho chế độ Tiêu chuẩn. Bật tùy chọn mỗi phiên. Khi chờ “Hey Rio”, dùng nhận diện trình duyệt để không gửi âm thanh standby tới Whisper.</p>
+      </details>
       <label class="setting vertical"><b>Chế độ</b><select id="chat-style" class="manage-select"><option value="casual">Tán gẫu · bạn thân</option><option value="lesson">Học tiếng Anh · gia sư</option></select><p id="chat-style-note">Tán gẫu tự nhiên, không tự động sửa lỗi hoặc hỏi bài.</p></label>
       <label class="setting vertical" id="chat-language-setting"><b>Ngôn ngữ</b><select id="chat-language" class="manage-select"><option value="vi-VN">Tiếng Việt</option><option value="en-US">Tiếng Anh Mỹ</option></select><p>Nói “Nói tiếng Anh” hoặc “Vietnamese please” để đổi ngôn ngữ.</p></label>
       <div id="lesson-settings" hidden>
@@ -126,7 +138,7 @@
       <summary><span>iPhone &amp; dữ liệu</span><span class="detail-chevron" aria-hidden="true"></span></summary>
       <div class="compact-detail-body"><div class="iphone-preview"><img src="wallpaper-preview.png" alt="Hình nền khuôn mặt robot Rio"><div><b>Hình nền màn hình khóa</b><p>Ảnh tĩnh của Rio.</p><a class="outline small" href="rio-wallpaper.png" download="Rio-wallpaper.png">Tải hình nền</a></div></div>
       <div class="setting vertical"><b>Cài Rio như ứng dụng</b><p id="pwa-status" role="status">Safari → Chia sẻ → Thêm vào màn hình chính → Mở dưới dạng ứng dụng web.</p><button type="button" id="pwa-install" class="outline small" hidden>Cài Rio</button><button type="button" id="pwa-update" class="outline small" hidden>Cập nhật Rio</button><p class="note" id="pwa-cache-status">Đang kiểm tra bộ nhớ ứng dụng…</p></div><p class="note">PWA không thể mở micro hay trò chuyện khi khóa màn hình. Hình nền chỉ là ảnh tĩnh. Khóa API chỉ lưu trong phiên mở trang; nội dung trò chuyện Gemini được gửi đến Google. Tiến độ, từ vựng và sổ lỗi lưu trên thiết bị.</p>
-      <button type="button" id="reset" class="outline danger">Xóa dữ liệu học</button><p class="note version-note">Rio 6.1.1</p></div>
+      <button type="button" id="reset" class="outline danger">Xóa dữ liệu học</button><p class="note version-note">Rio 6.1.2</p></div>
     </details>
   </div>
 </section>
@@ -153,12 +165,15 @@
 <textarea id="chatgpt-prompt" rows="7" readonly>Hãy đóng vai Rio, người bạn robot dạy tôi tiếng Anh giao tiếp trình độ A1–A2. Trò chuyện với tôi bằng tiếng Anh Mỹ, từng câu ngắn và tự nhiên. Mỗi lượt, chỉ sửa một lỗi quan trọng, giải thích ngắn bằng tiếng Việt, đưa câu nói tự nhiên hơn và hỏi tiếp một câu liên quan. Nếu tôi chưa hiểu, hãy dịch và cho một ví dụ. Bắt đầu bằng cách chào hỏi.</textarea>
 <button class="primary-button" id="copy-prompt">Sao chép lời nhắc</button><p id="copy-status" class="note" role="status"></p><a class="outline" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Mở ChatGPT</a>
 </dialog>
-<script src="app.js?v=612"></script>
-<script src="voice.js?v=612"></script>
-<script src="memory.js?v=612"></script>
-<script src="free.js?v=612"></script>
-<script src="handsfree.js?v=612"></script>
-<script src="robot-ui.js?v=612"></script>
-<script src="live.js?v=612"></script>
-<script src="pwa.js?v=612"></script>
+<script src="app.js?v=613"></script>
+<script src="voice.js?v=613"></script>
+<script src="memory.js?v=613"></script>
+<script src="free.js?v=613"></script>
+<script src="handsfree.js?v=613"></script>
+<script src="robot-ui.js?v=613"></script>
+<script src="live.js?v=613"></script>
+<script src="sdk/whisper-recognizer.js?pwa=613"></script>
+<script src="sdk/kokoro/voice.js?pwa=613"></script>
+<script src="pwa-engines.js?v=613"></script>
+<script src="pwa.js?v=613"></script>
 </body></html>

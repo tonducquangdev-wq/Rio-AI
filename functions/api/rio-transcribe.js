@@ -1,5 +1,5 @@
 // Experimental, same-origin speech-to-text only. Deliberately disabled until
-// a maintainer verifies the Workers account is Free and sets the preview flag.
+// a maintainer verifies the Workers account is Free and sets the environment flag.
 export const MODEL = '@cf/openai/whisper-large-v3-turbo';
 const RATE = 16000, MAX_SECONDS = 12, MAX_BYTES = 44 + RATE * 2 * MAX_SECONDS;
 const enabled = env => env?.RIO_WHISPER_FREE_VERIFIED === '1' && typeof env?.AI?.run === 'function';
