@@ -18,7 +18,7 @@ class E {
  setPointerCapture(){}
  getBoundingClientRect(){const face=this.name==='.face';return {x:0,y:0,left:0,top:0,right:face?80:1200,bottom:face?72:800,width:face?80:1200,height:face?72:800};}
 }
-function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices}={}){
+function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices,whisperAvailable=false}={}){
  const elements={};const get=s=>elements[s]??=new E(s);const shadow=new E('shadow');shadow.querySelector=get;
  get('.panel').hidden=true;get('.caption').hidden=true;get('.settings').hidden=true;
  const document=new E('document');document.body=new E('body');document.hidden=false;
@@ -37,6 +37,7 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices
  const stored=new Map();
  const root=new E('window');Object.assign(root,{document,location:new URL('https://test.example/'),isSecureContext:true,navigator:{audioSession:{type:'auto'},userAgent:ios?'iPhone':''},localStorage:{getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,value)},matchMedia:()=>({matches:false})});
  if(!unsupported)root.SpeechRecognition=Recognition;
+ if(whisperAvailable)root.RioWhisper={supported:()=>true,create:()=>{const rec=new Recognition();rec.isWhisper=true;return rec;}};
  if(voiceSupported){root.speechSynthesis=synthesis;root.SpeechSynthesisUtterance=U;}
  const requests=[];let deferred;
  const reply=async data=>{requests.push(data);if(deferred)return deferred.promise;return 'Mình chào bạn!';};
@@ -50,6 +51,24 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices
  return {api,get,fire,root,document,requests,recordings,utterances,tick,drain,hold,synthesis,get cancelled(){return cancelled},get current(){return current}};
 }
 (async()=>{
+ const ordinary=fixture({whisperAvailable:true});
+ ordinary.fire('.face');assert.equal(ordinary.recordings[0].isWhisper,undefined,'ordinary embeds never activate the beta');
+ ordinary.api.destroy();
+ const transcripts=[];
+ const beta=fixture({whisperAvailable:true,opts:{whisperBeta:true,onTranscript:t=>transcripts.push(t)}});
+ assert.equal(beta.recordings.length,0);
+ beta.fire('.face');assert.equal(beta.recordings[0].isWhisper,true);
+ beta.recordings[0].detectedLanguage='en-US';beta.recordings[0].result('Tell me a joke');beta.recordings[0].end();await beta.drain();
+ assert.equal(transcripts[0].engine,'whisper');assert.equal(beta.requests[0].language,'en-US');
+ beta.current.onstart();beta.current.onend();beta.tick(220);
+ beta.recordings[1].detectedLanguage='vi-VN';beta.recordings[1].result('Mình đang học SQL');beta.recordings[1].end();await beta.drain();
+ assert.equal(beta.requests[1].language,'vi-VN');assert.equal(transcripts[1].engine,'whisper');
+ beta.current.onstart();beta.current.onend();beta.tick(220);
+ beta.recordings[2].error('whisper-quota');beta.tick(220);
+ assert.equal(beta.recordings[3].isWhisper,undefined);assert.equal(beta.requests.length,2,'no duplicate or upload replay');
+ beta.fire('.face');assert(beta.recordings[3].aborted);
+ beta.api.destroy();
+ console.log('PASS: Whisper opt-in only, bilingual turn language, transcript callback, quota falls back to native without replay.');
  const standard=fixture({opts:{quickLanguageSwitch:false}});
  assert.equal(standard.get('.voice-switch').hidden,true,'existing embeds do not gain an extra floating button');
  standard.fire('.chat-toggle');standard.get('.lang').value='en-US';standard.fire('.lang','change');

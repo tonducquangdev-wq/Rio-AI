@@ -11,7 +11,7 @@ assert.deepEqual(lines.map(line=>line.trim()), [
   'Cache-Control: public, no-cache, max-age=0, must-revalidate'
 ]);
 const routes = JSON.parse(read('dist/_routes.json'));
-assert.deepEqual(routes.include,['/api/rio-chat']); // SDK stays a static asset.
+assert.deepEqual(routes.include,['/api/rio-chat','/api/rio-transcribe']); // SDK stays a static asset.
 const demo = read('dist/sdk/demo.html');
 assert.match(demo, /<script src="\.\/rio\.js"><\/script>/);
 assert.match(demo, /https:\/\/rio-ai\.pages\.dev\/sdk\/rio\.js"/);

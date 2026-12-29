@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rio · Thử Whisper</title>
+<meta name="theme-color" content="#0b1721">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#244e51,#0d1c29 60%);color:#e3f8ee;font:16px/1.6 system-ui,sans-serif}
+main{max-width:580px;margin:auto;padding:clamp(26px,6vw,70px) 20px 180px}h1{font-size:clamp(30px,8vw,46px);line-height:1.1;margin:0 0 16px}p{color:#c7ddda}.badge{display:inline-block;border:1px solid #65e1c0;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.04em;margin-bottom:16px}.card{background:#ffffff0d;border:1px solid #ffffff20;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 12px 45px #0003}
+button{border:0;border-radius:12px;background:#84e6c4;color:#11342b;font:inherit;font-weight:700;padding:12px 16px;cursor:pointer;margin:4px 0;width:100%;min-height:44px}button.secondary{background:#ffffff15;color:#e3f8ee;border:1px solid #ffffff26}button:disabled{opacity:.5;cursor:not-allowed}a{color:#a8eed6}.muted{font-size:.86rem;color:#a4bcb9}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:50px;font-size:1.05rem}
+label{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;margin:12px 0}input{width:18px;height:18px;flex:none;margin-top:4px}#mode{font-size:.85rem;color:#8de5c7} 
+</style>
+</head>
+<body><main>
+<a href="./demo.html">← Rio SDK</a><br><br>
+<span class="badge">BETA · NHẬN DIỆN GIỌNG NÓI</span>
+<h1>Rio nghe bạn.</h1>
+<p>So sánh khả năng nghe tiếng Việt và tiếng Anh. Chạm mặt Rio, nói một câu rồi ngừng nói. Kết quả sẽ hiện tại đây.</p>
+<div class="card"><strong>Chế độ nhận diện</strong><p id="availability" role="status" class="muted">Đang kiểm tra khả năng sử dụng Whisper…</p>
+<label><input type="checkbox" id="consent"> <span>Tôi đồng ý gửi đoạn âm thanh tối đa 12 giây tới Cloudflare để chuyển thành chữ. Rio không lưu bản ghi.</span></label>
+<button id="whisper" disabled>Bật Whisper thử nghiệm</button><button class="secondary" id="browser">Dùng nhận diện trình duyệt</button>
+<p id="mode" role="status"></p>
+</div>
+<div class="card"><strong>Bản chép lời</strong><p class="muted" id="engine">Chưa có kết quả</p><output id="transcript" aria-live="polite">Nói một câu thử nhé.</output></div>
+<div class="card"><strong>Thử 3 câu</strong><p>“Rio, hôm nay mình học PostgreSQL.”<br>“Could you speak more slowly?”<br>“Set timer 10 phút rồi nghỉ nhé.”</p><p class="muted">Trong bản thử này, Rio chỉ nhắc lại nội dung nghe được để kiểm tra, không điều khiển chức năng web và không gọi AI hội thoại.</p></div>
+</main><script src="./rio.js"></script><script src="./whisper-recognizer.js"></script><script src="./whisper-demo.js"></script></body>
+</html>

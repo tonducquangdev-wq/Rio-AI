@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/rio-chat"],"exclude":[]}
+{"version":1,"include":["/api/rio-chat","/api/rio-transcribe"],"exclude":[]}
