@@ -12,13 +12,13 @@
     return fallback;
   };
   const voiceLanguage = voice => (voice.lang || '').toLowerCase().replace(/_/g, '-');
-  function rankVoices(voices, language) {
+  function rankVoices(voices, language, natural=false) {
     const target=language.toLowerCase(), base=target.split('-')[0];
     const preferred=base==='vi'?['hoài my','hoai my','nam minh','linh']:['ava','aria','samantha','jenny','allison','google us english'];
     const score=v=>{
       const name=(v.name||'').toLowerCase(), match=preferred.findIndex(label=>name.includes(label));
       return (voiceLanguage(v)===target?100:0)+(v.localService?30:0)
-        +(/premium|enhanced|natural|neural/.test(name)?20:0)+(match<0?0:preferred.length-match);
+        +(/premium|enhanced|natural|neural/.test(name)?(natural?80:20):0)+(match<0?0:preferred.length-match);
     };
     return voices.filter(v=>voiceLanguage(v).split('-')[0]===base).sort((a,b)=>score(b)-score(a));
   }
@@ -220,9 +220,10 @@ button:disabled{opacity:.55;cursor:default}
     const voicePick=$('.voice-pick'), voiceChoice=$('.voice-choice');
     const voiceKey=language=>'rio-sdk-7-voice:'+language;
     const voiceId=v=>v.voiceURI||v.name;
-    const availableVoices=language=>rankVoices(root.speechSynthesis?.getVoices?.()||[],language);
+    const availableVoices=language=>rankVoices(root.speechSynthesis?.getVoices?.()||[],language,opts.naturalSpeech===true);
     function selectedVoice(language, voices){
       let id;
+      if(opts.naturalSpeech===true&&typeof opts.voiceProfile==='function'){try{id=opts.voiceProfile(language)?.voiceId;}catch{}if(typeof id==='string')return voices.find(v=>voiceId(v)===id)||voices[0];}
       try{id=root.localStorage.getItem(voiceKey(language));}catch{}
       return voices.find(v=>voiceId(v)===id)||voices[0];
     }
@@ -292,12 +293,17 @@ button:disabled{opacity:.55;cursor:default}
     function resume(){if(voiceSession&&!doc.hidden&&!host.hidden&&!busy&&!utterance){clearTimeout(listenTimer);listenTimer=setTimeout(listen,220);}}
     function speak(text,epoch,outputLanguage=lang,oneOff=false){
       clearPrimer(true);
-      if((!audio.checked&&!oneOff)||audio.disabled||doc.hidden||host.hidden||(!voiceSession&&panel.hidden)){state('happy');if(voiceSession)sayStatus(text);resume();return;}
+      if((!audio.checked&&!oneOff)||audio.disabled||doc.hidden||host.hidden||(!voiceSession&&panel.hidden&&!oneOff)){state('happy');if(voiceSession)sayStatus(text);resume();return;}
       const synth=root.speechSynthesis;let triedDefault=false,started=false;
       function outputFailure(){if(epoch!==sequence)return;cancelSpeech();state('happy');if(!voiceSession)audioRoute('auto');if(voiceSession&&direct){voiceSession=false;audioRoute('auto');syncControls();open();}sayStatus(lastReply?'Không phát được tiếng. Bấm Nghe lại để thử lại.':'Không phát được tiếng. Bạn có thể dùng chat chữ.',true);resume();}
       function attempt(useDefault){
         if(epoch!==sequence||destroyed)return;
         try{audioRoute('playback');if(synth.paused)synth.resume();const u=new root.SpeechSynthesisUtterance(text);utterance=u;started=false;u.lang=outputLanguage;u.rate=outputLanguage==='en-US'?1.16:1.12;u.pitch=1.04;
+          if(opts.naturalSpeech===true){
+            let profile;try{profile=opts.voiceProfile?.(outputLanguage);}catch{}
+            u.rate=Number.isFinite(profile?.rate)?clamp(profile.rate,.85,1.12):1;
+            u.pitch=1;u.volume=1;
+          }
           if(!useDefault){const voice=selectedVoice(outputLanguage,availableVoices(outputLanguage));if(voice)u.voice=voice;}
           const valid=()=>utterance===u&&sequence===epoch&&!destroyed;
           const finish=()=>{if(!valid())return;clearTimeout(speechTimer);speechTimer=null;utterance=null;state('happy');sayStatus(voiceSession?text:'');if(!voiceSession)audioRoute('auto');resume();};
@@ -330,7 +336,7 @@ button:disabled{opacity:.55;cursor:default}
     }
     async function send(raw,typed=false){const text=bounded(raw,shared?1000:1500);if(!text||busy||destroyed||host.hidden||(panel.hidden&&!voiceSession))return;lastTouch=Date.now();silentTurns=0;stopRecognition();cancelSpeech();const selection=langSelect.value;probeFrom=null;const turnLanguage=typed&&selection==='auto'?languageOf(text,lang):lang;const epoch=++sequence;busy=true;$('.send').disabled=true;state('thinking');sayStatus('Rio đang suy nghĩ…');message('user',text);input.value='';if(typed){unlockAudio();primeOutput();}
       const ctrl=new AbortController();request=ctrl;const timer=setTimeout(()=>ctrl.abort(),25000);
-      try{const result=await Promise.race([answer(text,ctrl.signal,turnLanguage),new Promise((_,reject)=>ctrl.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true}))]);if(epoch!==sequence||destroyed)return;if(!result)throw Error('empty');turns=prune([...turns,{role:'user',text},{role:'assistant',text:result}]);message('assistant',result);lastReply=result;lastReplyLang=selection==='auto'?languageOf(result,turnLanguage):turnLanguage;$('.replay').hidden=audio.disabled;sayStatus('');busy=false;request=null;$('.send').disabled=false;speak(result,epoch,lastReplyLang);}
+      try{const result=await Promise.race([answer(text,ctrl.signal,turnLanguage),new Promise((_,reject)=>ctrl.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true}))]);if(epoch!==sequence||destroyed)return;if(!result)throw Error('empty');turns=prune([...turns,{role:'user',text},{role:'assistant',text:result}]);message('assistant',result);lastReply=result;lastReplyLang=selection==='auto'&&!opts.echoSpeechLanguage?languageOf(result,turnLanguage):turnLanguage;$('.replay').hidden=audio.disabled;sayStatus('');busy=false;request=null;$('.send').disabled=false;speak(result,epoch,lastReplyLang);}
       catch(e){if(epoch!==sequence||destroyed)return;busy=false;request=null;$('.send').disabled=false;voiceSession=false;clearPrimer(true);audioRoute('auto');state('idle');sayStatus(e.status===429?'Rio đã chạm giới hạn sử dụng miễn phí. Hãy thử lại sau.':e.status===503?'Dịch vụ AI đang tạm thời không khả dụng. Thử lại sau nhé.':ctrl.signal.aborted?'AI phản hồi quá lâu. Hãy thử lại.':e.code==='empty_reply'?'AI chưa tạo được câu trả lời. Hãy gửi lại câu hỏi.':'Chưa nhận được câu trả lời AI. Kiểm tra kết nối hoặc cấu hình model.'+(e.status?' (HTTP '+e.status+')':''),true);}
       finally{clearTimeout(timer);}
     }
@@ -421,7 +427,9 @@ button:disabled{opacity:.55;cursor:default}
     on(doc,'visibilitychange',()=>{if(doc.hidden){cancel();iosOutputPrimed=false;}});
     on(root,'pagehide',()=>{cancel();iosOutputPrimed=false;});place();
     motion=setInterval(()=>{if(doc.hidden||host.hidden||drag||voiceSession||busy||utterance||!panel.hidden||reduced())return;if(Date.now()-lastTouch>90000)state('sleeping');else state('idle');if(opts.autonomous&&Date.now()-lastTouch>15000){pos.x+=(Math.random()-.5)*40;pos.y+=(Math.random()-.5)*28;place();}},6500);
-    return {open,close,startVoice,stopVoice:cancel,hide(){close();host.hidden=true;},show(){host.hidden=false;pos=pos||defaultPos();place();},destroy(){if(destroyed)return;destroyed=true;cancel();apiKey='';turns=[];clearInterval(motion);listeners.forEach(fn=>fn());host.remove();if(active===this)active=null;},get version(){return VERSION;}};
+    return {open,close,startVoice,stopVoice:cancel,
+      previewSpeech(text,language){if(opts.naturalSpeech!==true||destroyed||doc.hidden||host.hidden||audio.disabled||!['vi-VN','en-US'].includes(language)||!bounded(text,180))return false;cancel();unlockAudio();speak(bounded(text,180),sequence,language,true);return true;},
+      hide(){close();host.hidden=true;},show(){host.hidden=false;pos=pos||defaultPos();place();},destroy(){if(destroyed)return;destroyed=true;cancel();apiKey='';turns=[];clearInterval(motion);listeners.forEach(fn=>fn());host.remove();if(active===this)active=null;},get version(){return VERSION;}};
   }
   root.Rio=Object.freeze({version:VERSION,init(options={}){if(active)return active;if(!doc.body)throw Error('Gọi Rio.init sau khi body đã tải.');active=create(options);return active;},destroy(){active?.destroy();}});
 })(typeof window!=='undefined'?window:globalThis);

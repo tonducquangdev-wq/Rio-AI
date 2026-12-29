@@ -69,6 +69,21 @@ function fixture({unsupported=false,voiceSupported=true,ios=false,opts={},voices
  beta.fire('.face');assert(beta.recordings[3].aborted);
  beta.api.destroy();
  console.log('PASS: Whisper opt-in only, bilingual turn language, transcript callback, quota falls back to native without replay.');
+ const natural=fixture({whisperAvailable:true,voices:[
+  {lang:'vi-VN',name:'Linh',voiceURI:'basic-vi',localService:true},
+  {lang:'vi-VN',name:'Linh (Enhanced)',voiceURI:'enhanced-vi',localService:true},
+  {lang:'en-US',name:'Ava (Premium)',voiceURI:'premium-us',localService:false}
+ ],opts:{whisperBeta:true,naturalSpeech:true,voiceProfile:l=>({voiceId:l==='vi-VN'?'enhanced-vi':'premium-us',rate:1}),echoSpeechLanguage:true}});
+ assert.equal(natural.api.previewSpeech('Chào bạn','vi-VN'),true);
+ assert.equal(natural.recordings.length,0,'preview never starts capture');
+ assert.equal(natural.current.voice.voiceURI,'enhanced-vi');
+ assert.equal(natural.current.rate,1);assert.equal(natural.current.pitch,1);
+ natural.current.onstart();natural.current.onend();
+ natural.fire('.face');natural.recordings[0].detectedLanguage='en-US';natural.recordings[0].result('Hello');natural.recordings[0].end();await natural.drain();
+ assert.equal(natural.current.lang,'en-US','echo uses recognized language even with mixed words');
+ assert.equal(natural.current.voice.voiceURI,'premium-us');
+ natural.api.destroy();
+ console.log('PASS: opt-in natural voice, independent locale settings and microphone-free preview.');
  const standard=fixture({opts:{quickLanguageSwitch:false}});
  assert.equal(standard.get('.voice-switch').hidden,true,'existing embeds do not gain an extra floating button');
  standard.fire('.chat-toggle');standard.get('.lang').value='en-US';standard.fire('.lang','change');
